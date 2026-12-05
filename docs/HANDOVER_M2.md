@@ -36,7 +36,8 @@ The data and rule engine is finished and tested: 12 validation rules, a syntheti
    python -m src.rules.demo         # 14 planted cases, all [PASS]
    pytest -v tests/test_m2_rules.py # 30 passed
    ```
-5. Put your code only in your own folder (table below). Commit **in small steps** from **your own account**, push your branch (`git push -u origin <branch>`), and open a **pull request** into `main` on GitHub. Jeevitha (coordinator) reviews and merges it.
+5. When you create your folder (`src/dialogue/`, `src/api/`, `src/tools/`, `src/ui/`), add an **empty `__init__.py`** inside it, so that imports like `from src.dialogue import ...` work.
+6. Put your code only in your own folder (table below). Commit **in small steps** from **your own account**, push your branch (`git push -u origin <branch>`), and open a **pull request** into `main` on GitHub. Jeevitha (coordinator) reviews and merges it.
 
 | Folder / file | Owner |
 |---|---|
@@ -99,14 +100,54 @@ Always required: `point_id`, `project_id`, `point_type`, `coord_system`, `observ
 3. **Context memory:** keep `result["record"]` as the conversation state. Merge each new answer into it and call `validate_record` again, so the user never repeats information. This is the multi-turn requirement.
 4. **Surveyor:** `surveyor` is required. Either ask once and remember it for the session, or set a default such as `"S-03"` at the start of the chat.
 5. **API key:** keep the LLM key in `.env` (never committed). Send Jeevitha the variable name so that she can add a placeholder to `.env.example`.
+6. **Reproducibility:** write down the exact model name/identifier, the settings you use (e.g. temperature, max tokens) and your library versions. They go in the report and in `requirements.txt`.
 
-**Write for the report:** the 5 conversational use cases (D1: input, expected behaviour, output, success criteria), the dialogue state and context design (D2), and the LLM model choice. Send them to Jeevitha by the agreed date.
+**Write for the report:**
+- **D1 use cases. Sai owns these.** At least 5 *distinct* conversational scenarios, each with example user input, expected behaviour, output and success criteria. Start from the starter set below: the rule-engine side is already tested, so you only add the dialogue wording and finalise them.
+- The dialogue state and context design (D2), and the LLM model choice with reasons.
+- Send them to Jeevitha by the agreed date.
 
 **Use this example conversation in the use cases.** It is tested and works. The bot cannot know that a new point is a control point, so the user states the type:
 > **User:** Submit control point P-90 for PRJ-01, WGS84, lat 13.045, lon 77.596, 10:32 today, surveyor S-03, instrument GNSS-R1.
 > **Bot:** P-90 is a control point, so I also need the elevation. What was it?   *(NEEDS_INFO, missing_fields = ["elevation"])*
 > **User:** 912.4 m.
 > **Bot:** P-90 passed all checks. SUCCESS: record saved.   *(ACCEPTED, then `save_point` returns True)*
+
+### Starter use cases for D1 (Sai finalises)
+
+All five were run against the rule engine and give the results shown. Spoorthy tests the same scenarios end to end, so keep the point IDs and values if you change the wording.
+
+**UC1: Submit a complete, valid record**
+- *Input:* "Submit topo point P-91 for PRJ-01, WGS84, lat 13.045, lon 77.596, elevation 905.2, 9:15 today, surveyor S-03." (UTM variant: TC-02.)
+- *Expected behaviour:* extract all fields, call `validate_record` (ACCEPTED), then `save_point(record, "ACCEPTED")` returns True.
+- *Output:* "P-91 passed all checks. SUCCESS: record saved."
+- *Success criteria:* saved in one turn, no unnecessary questions, label SUCCESS. Linked: TC-01, TC-02.
+
+**UC2: Incomplete record, the bot asks for what is missing (multi-turn)**
+- *Input:* the P-90 conversation above.
+- *Expected behaviour:* NEEDS_INFO with `missing_fields = ["elevation"]`; the bot asks only for the elevation, keeps all other fields in context, merges the answer and re-validates (ACCEPTED).
+- *Output:* a question in turn 1, then "SUCCESS: record saved".
+- *Success criteria:* the user never repeats earlier details; asked only for the missing field; saved after turn 2. Linked: TC-03.
+
+**UC3: Invalid record is flagged with a reason, then corrected**
+- *Input:* "Boundary point P-95 for PRJ-01, WGS84, lat 13.20, lon 77.596, 9:15 today, surveyor S-03, instrument GNSS-R1." Then: "Sorry, latitude is 13.045."
+- *Expected behaviour:* turn 1 FLAGGED with OUTSIDE_SITE; the bot explains (using `explain(result)`) and asks for a corrected value. Turn 2 re-validates the merged record (ACCEPTED) and saves it.
+- *Output:* "P-95 was flagged: Point lies outside the site boundary of PRJ-01 (...). Please check the latitude." then "SUCCESS: record saved."
+- *Success criteria:* never says "saved" in turn 1; the reason names the rule and field; the correction is accepted without re-entering other fields. Linked: TC-09 (and TC-06, TC-08 for other flags).
+
+**UC4: Lookup and clarification of an ambiguous point ID**
+- *Input:* "Show me P71." Then: "Why was P-81 flagged?"
+- *Expected behaviour:* `db.find_points("P71")` returns P-71; the bot shows it (or asks "Did you mean P-71?" if several match). `db.get_validation_log("P-81")` returns OUTSIDE_SITE.
+- *Output:* P-71's details; "P-81 was flagged because it is outside the site boundary."
+- *Success criteria:* the correct point is found despite the missing hyphen; the reason comes from the log, not invented by the LLM.
+
+**UC5: Flagged record sent for reviewer approval**
+- *Input:* "Topo point P-96 for PRJ-01, WGS84, lat 13.045, lon 77.596, elevation 12000, 9:15 today, surveyor S-03." Bot flags it. User: "The reading is correct, send it to the reviewer." Later, the reviewer: "Reject P-96, elevation typo."
+- *Expected behaviour:* FLAGGED with ELEVATION_RANGE; on request, `save_point(record, "PENDING_APPROVAL", errors)` returns True; then the reviewer action calls `db.update_status("P-96", "REJECTED", note=...)`, which returns True.
+- *Output:* "PENDING APPROVAL: sent to reviewer." then "SUCCESS: P-96 status changed to REJECTED."
+- *Success criteria:* the bot asks before sending for approval; the status change is logged. Linked: TC-13.
+
+**Optional extras** (good for D4 too): the database-outage case (FAILED, never "saved") and an out-of-scope request ("What's the weather?"), where the bot politely says what it can help with.
 
 ## Dayashri D: backend and actions
 
@@ -151,9 +192,44 @@ The fixture dates stay valid in real time until **2027-06-30**. TC-10 uses 2030,
 | 1 failure-recovery test | backend started with `SURVEY_FORCE_DB_FAILURE=1`: the reply must be FAILED, not saved, with no crash. Then restart normally and the same request gives SUCCESS. |
 | Ambiguity / clarification | "show me P71" gives P-71; "why was P-81 flagged?" gives the outside-site reason |
 | Duplicate | TC-05 (P-17 already saved) is FLAGGED with DUPLICATE_ID |
+| Out of scope | "What's the weather today?": the bot says politely what it can help with and does not call the rule engine or save anything |
+
+Name your test files `tests/test_e2e_*.py`, so they are separate from `tests/test_m2_rules.py` and `pytest` finds them automatically. Use Sai's 5 D1 use cases as the scenario tests, so the use cases and the tests match.
 
 **Write for the report:** the 5 conversation transcripts (D3), the test table with expected versus actual results (D4), the evaluation metrics, and the limitations section. Add the data and rule engine's limitations from section 12 of `docs/M2_DESIGN.md`.
 Possible metrics using rule-engine results: rule accuracy (planted cases correct / 14), false-success rate (must be 0), clarification rate (incomplete records that get a question / all incomplete records), and turns to completion.
+
+---
+
+## Everyone also
+
+- **Screenshots** of your own module running on BITS Prayogshala, saved in `evidence/<your-name>/` (needed as evidence in the report).
+- A short **README section** for your module (what it does, how to run it). Send it to Jeevitha; she merges it into `README.md`.
+- **One technical challenge** you faced and how you solved it (a few lines for the report and the video).
+- Be ready to **explain and run your own code live** if asked.
+- Your **AI-assistance line** (which tools you used and for what), and your **signature** on the declaration.
+
+## Video plan
+
+One video, recorded in this order. Each person records their own part (about 3–4 minutes) and notes the **start and end times**.
+
+| Order | Who | Part |
+|---|---|---|
+| 1 | Jeevitha A | Team intro and app startup (about 2 min), then data and rule engine |
+| 2 | Sai Kumar T S | Dialogue manager and LLM |
+| 3 | Dayashri D | Backend API and action layer |
+| 4 | Spoorthy N Kumar | Chat UI, end-to-end tests and evaluation |
+
+In your part: introduce yourself (name and registration number), show your own files, run your own code, explain one design choice and one challenge. Jeevitha's script is in `docs/member2/video_script.md` as an example.
+
+## Key dates
+
+To be confirmed in the team chat:
+- Everyone's GitHub username sent to Jeevitha: ____
+- Code merged into `main`: ____
+- Report sections sent to Jeevitha: ____
+- Video parts recorded: ____
+- Final submission on the LMS (Jeevitha): ____
 
 ---
 
