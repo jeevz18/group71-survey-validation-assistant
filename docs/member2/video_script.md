@@ -1,15 +1,15 @@
-# Video script: Jeevitha A (coordinator intro + data and rule engine)
+# Video script: Jeevitha A (data and rule engine)
 
 Before recording: open VS Code and a terminal in the project folder. Note the time when you start and finish; it goes in the contribution matrix.
 
-Because you are the coordinator, you record **two parts**: the opening intro (Part A) and your own module (Part B). Note the start and end time of each.
+Sai Kumar T S (coordinator) records the opening team intro. Part A below is suggested text you can send him. You record **Part B** (your own module), which comes right after Sai's part.
 
 ---
 
-## Part A: Team intro (coordinator, about 2 minutes, at the start of the video)
+## Part A: Team intro (suggested text for Sai Kumar T S, coordinator, about 2 minutes, at the start of the video)
 
 **Team (30 s)**
-> "We are Group 71. Our project is the Geospatial Land-Survey Field-Record Validation Assistant, a chatbot that checks surveyors' field records before they are accepted. Our team: I'm Jeevitha A, coordinator, and I built the data and rule engine. Sai Kumar T S built the dialogue manager with the LLM, Dayashri D built the backend and action layer, and Spoorthy N Kumar built the chat interface and the testing."
+> "We are Group 71. Our project is the Geospatial Land-Survey Field-Record Validation Assistant, a chatbot that checks surveyors' field records before they are accepted. Our team: I'm Sai Kumar T S, coordinator, and I built the dialogue manager with the LLM. Jeevitha A built the data and rule engine, Dayashri D built the backend and action layer, and Spoorthy N Kumar built the chat interface and the testing."
 
 **Problem (30 s)**
 > "Surveyors record points in the field, and errors like a missing elevation, wrong coordinate system or a point outside the site are often found days later. Our assistant catches them while the surveyor is still on site: it asks for missing details, checks the record against rules, and accepts it or explains what is wrong."
@@ -18,7 +18,7 @@ Because you are the coordinator, you record **two parts**: the opening intro (Pa
 Show the GitHub repository page, then the folders: `src/data`, `src/rules` (data and rules), `src/dialogue` (dialogue), `src/api` (backend), `src/ui` (chat UI), `tests`, `docs`, `evidence`, `report`.
 
 **App startup (30 s)**
-Run the team's startup command (agreed with Dayashri, who owns it) and show the chat UI opening.
+Run the team's startup command (owned by Dayashri D) and show the chat UI opening.
 > "Each of us will now show and run our own module."
 
 ---
@@ -26,7 +26,7 @@ Run the team's startup command (agreed with Dayashri, who owns it) and show the 
 ## Part B: Data and rule engine (about 3.5 minutes)
 
 **0:00 – Introduce yourself (20 s)**
-> "I'm Jeevitha A, registration number 2025AA05523, the team coordinator. I built the data and rule engine: the SQLite database, the synthetic data, the 12 validation rules, and the functions the other modules call."
+> "I'm Jeevitha A, registration number 2025AA05523, Member 2. I built the data and rule engine: the SQLite database, the synthetic data, the 12 validation rules, and the functions the other modules call."
 
 Show the folders `src/data/`, `src/rules/` and `tests/` in VS Code.
 

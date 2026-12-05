@@ -1,7 +1,8 @@
-# GitHub: repository setup and coordinator tasks (Jeevitha A)
+# GitHub: repository setup and owner tasks (Jeevitha A)
 
 **Repository:** https://github.com/jeevz18/group71-survey-validation-assistant (public)
-**Owner account:** jeevz18 (Jeevitha A, coordinator)
+**Owner account:** jeevz18 (Jeevitha A, Member 2, data and rule engine)
+**Team coordinator:** Sai Kumar T S (Member 1). He merges pull requests, adds the coordinator files, tags the final version and submits.
 
 ## Already done
 - Public repository created on the jeevz18 account.
@@ -11,7 +12,7 @@
   ```
 - Local project folder linked to GitHub: `C:\Users\Lenovo\Documents\group71-survey`
 
-## 1. Invite the team (do this now, not after they finish)
+## 1. Invite the team (only you can do this, as the owner)
 Each member must push their own code from their own account, so they need access **before** they start.
 1. Ask Sai Kumar T S, Dayashri D and Spoorthy N Kumar for their GitHub usernames.
 2. Open the repository on GitHub, then **Settings → Collaborators → Add people**, enter each username and send the invitation.
@@ -22,10 +23,10 @@ Or, from a terminal (replace the usernames):
 gh api -X PUT repos/jeevz18/group71-survey-validation-assistant/collaborators/<username> -f permission=push
 ```
 
-Then send them the repository link and point them to `docs/HANDOVER_M2.md`.
+Then send them the repository link and the handover documents. Collaborators get write access, so Sai can merge pull requests and create the tag. Only you can invite people or change the repository's settings.
 
-## 2. Merging their work
-They push their own branch and open a pull request. On GitHub, open **Pull requests**, check that the files are only in their own folder and that the tests still pass, then click **Merge**.
+## 2. Reviewing changes to your module
+Sai (coordinator) merges pull requests. If a pull request touches `src/data/`, `src/rules/`, `tests/test_m2_rules.py` or `tests/fixtures/`, check it first and confirm that `pytest -v tests/test_m2_rules.py` still passes.
 
 ## 3. When you change your own module later
 ```bash
@@ -37,16 +38,16 @@ git add <files>
 git commit -m "Describe the change"
 git push -u origin jeevitha-<short-description>
 ```
-Then open a pull request and merge it.
+Then open a pull request and ask Sai to merge it.
 
-## 4. Coordinator files to add later
-`README.md`, `.env.example`, `CONTRIBUTIONS.md`, `STREAM_LINK.txt`, `report/Group_71_A1_PhaseI_Report.pdf`. Add them the same way as in step 3.
+## 4. Coordinator files (Sai adds these)
+`README.md`, `.env.example`, `CONTRIBUTIONS.md`, `STREAM_LINK.txt`, `report/Group_71_A1_PhaseI_Report.pdf`. Send Sai your README section for the data and rule engine (you can use `README_M2.md`).
 
-## 5. Final tag (after everything is merged)
+## 5. Final tag (Sai does this after everything is merged)
 ```bash
 git checkout main
 git pull
 git tag assignment-1
 git push origin assignment-1
 ```
-Check on GitHub (**Tags**) that `assignment-1` is there before submitting on the LMS.
+Check on GitHub (**Tags**) that `assignment-1` is there before Sai submits on the LMS.
