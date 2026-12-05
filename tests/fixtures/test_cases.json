@@ -1,0 +1,285 @@
+{
+  "test_now": "2026-12-05T12:00:00",
+  "cases": [
+    {
+      "case_id": "TC-01",
+      "description": "Valid WGS84 control point",
+      "record": {
+        "point_id": "N-01",
+        "project_id": "PRJ-01",
+        "point_type": "control",
+        "coord_system": "WGS84",
+        "lat": 13.04521,
+        "lon": 77.59643,
+        "elevation": 912.4,
+        "observed_at": "2026-12-04T10:32:00",
+        "surveyor": "S-03",
+        "instrument": "GNSS-R1"
+      },
+      "expected_status": "ACCEPTED",
+      "expected_rules": []
+    },
+    {
+      "case_id": "TC-02",
+      "description": "Valid UTM topo point",
+      "record": {
+        "point_id": "N-02",
+        "project_id": "PRJ-02",
+        "point_type": "topo",
+        "coord_system": "UTM",
+        "easting": 368450.25,
+        "northing": 2056120.8,
+        "utm_zone": 43,
+        "elevation": 578.3,
+        "observed_at": "2026-12-03T15:10:00",
+        "surveyor": "S-02",
+        "instrument": "TS-Leica-01"
+      },
+      "expected_status": "ACCEPTED",
+      "expected_rules": []
+    },
+    {
+      "case_id": "TC-03",
+      "description": "Control point missing elevation",
+      "record": {
+        "point_id": "N-03",
+        "project_id": "PRJ-01",
+        "point_type": "control",
+        "coord_system": "WGS84",
+        "lat": 13.04521,
+        "lon": 77.59643,
+        "elevation": null,
+        "observed_at": "2026-12-04T10:32:00",
+        "surveyor": "S-03",
+        "instrument": "GNSS-R1"
+      },
+      "expected_status": "NEEDS_INFO",
+      "expected_rules": [
+        "MISSING_FIELD"
+      ]
+    },
+    {
+      "case_id": "TC-04",
+      "description": "Unknown project ID",
+      "record": {
+        "point_id": "N-04",
+        "project_id": "PRJ-99",
+        "point_type": "control",
+        "coord_system": "WGS84",
+        "lat": 13.04521,
+        "lon": 77.59643,
+        "elevation": 912.4,
+        "observed_at": "2026-12-04T10:32:00",
+        "surveyor": "S-03",
+        "instrument": "GNSS-R1"
+      },
+      "expected_status": "FLAGGED",
+      "expected_rules": [
+        "UNKNOWN_PROJECT"
+      ]
+    },
+    {
+      "case_id": "TC-05",
+      "description": "Duplicate of saved point P-17",
+      "record": {
+        "point_id": "P-17",
+        "project_id": "PRJ-01",
+        "point_type": "control",
+        "coord_system": "WGS84",
+        "lat": 13.04521,
+        "lon": 77.59643,
+        "elevation": 912.4,
+        "observed_at": "2026-12-04T10:32:00",
+        "surveyor": "S-03",
+        "instrument": "GNSS-R1"
+      },
+      "expected_status": "FLAGGED",
+      "expected_rules": [
+        "DUPLICATE_ID"
+      ]
+    },
+    {
+      "case_id": "TC-06",
+      "description": "UTM record submitted to a WGS84 project",
+      "record": {
+        "point_id": "N-06",
+        "project_id": "PRJ-01",
+        "point_type": "control",
+        "coord_system": "UTM",
+        "lat": null,
+        "lon": null,
+        "elevation": 912.4,
+        "observed_at": "2026-12-04T10:32:00",
+        "surveyor": "S-03",
+        "instrument": "GNSS-R1",
+        "easting": 368000.0,
+        "northing": 2055000.0,
+        "utm_zone": 43
+      },
+      "expected_status": "FLAGGED",
+      "expected_rules": [
+        "COORD_SYSTEM_MISMATCH"
+      ]
+    },
+    {
+      "case_id": "TC-07",
+      "description": "Unsupported coordinate system",
+      "record": {
+        "point_id": "N-07",
+        "project_id": "PRJ-01",
+        "point_type": "control",
+        "coord_system": "NAD83",
+        "lat": 13.04521,
+        "lon": 77.59643,
+        "elevation": 912.4,
+        "observed_at": "2026-12-04T10:32:00",
+        "surveyor": "S-03",
+        "instrument": "GNSS-R1"
+      },
+      "expected_status": "FLAGGED",
+      "expected_rules": [
+        "UNSUPPORTED_COORD_SYSTEM"
+      ]
+    },
+    {
+      "case_id": "TC-08",
+      "description": "Latitude out of range",
+      "record": {
+        "point_id": "N-08",
+        "project_id": "PRJ-01",
+        "point_type": "control",
+        "coord_system": "WGS84",
+        "lat": 95.0,
+        "lon": 77.59643,
+        "elevation": 912.4,
+        "observed_at": "2026-12-04T10:32:00",
+        "surveyor": "S-03",
+        "instrument": "GNSS-R1"
+      },
+      "expected_status": "FLAGGED",
+      "expected_rules": [
+        "INVALID_COORDINATES"
+      ]
+    },
+    {
+      "case_id": "TC-09",
+      "description": "Point outside the site boundary",
+      "record": {
+        "point_id": "N-09",
+        "project_id": "PRJ-01",
+        "point_type": "control",
+        "coord_system": "WGS84",
+        "lat": 13.2,
+        "lon": 77.59643,
+        "elevation": 912.4,
+        "observed_at": "2026-12-04T10:32:00",
+        "surveyor": "S-03",
+        "instrument": "GNSS-R1"
+      },
+      "expected_status": "FLAGGED",
+      "expected_rules": [
+        "OUTSIDE_SITE"
+      ]
+    },
+    {
+      "case_id": "TC-10",
+      "description": "Observation time in the future",
+      "record": {
+        "point_id": "N-10",
+        "project_id": "PRJ-01",
+        "point_type": "control",
+        "coord_system": "WGS84",
+        "lat": 13.04521,
+        "lon": 77.59643,
+        "elevation": 912.4,
+        "observed_at": "2030-01-01T09:00:00",
+        "surveyor": "S-03",
+        "instrument": "GNSS-R1"
+      },
+      "expected_status": "FLAGGED",
+      "expected_rules": [
+        "FUTURE_TIMESTAMP"
+      ]
+    },
+    {
+      "case_id": "TC-11",
+      "description": "Observation before project start",
+      "record": {
+        "point_id": "N-11",
+        "project_id": "PRJ-01",
+        "point_type": "control",
+        "coord_system": "WGS84",
+        "lat": 13.04521,
+        "lon": 77.59643,
+        "elevation": 912.4,
+        "observed_at": "2026-10-15T09:00:00",
+        "surveyor": "S-03",
+        "instrument": "GNSS-R1"
+      },
+      "expected_status": "FLAGGED",
+      "expected_rules": [
+        "OUTSIDE_PROJECT_DATES"
+      ]
+    },
+    {
+      "case_id": "TC-12",
+      "description": "Badly formatted timestamp",
+      "record": {
+        "point_id": "N-12",
+        "project_id": "PRJ-01",
+        "point_type": "control",
+        "coord_system": "WGS84",
+        "lat": 13.04521,
+        "lon": 77.59643,
+        "elevation": 912.4,
+        "observed_at": "yesterday 10am",
+        "surveyor": "S-03",
+        "instrument": "GNSS-R1"
+      },
+      "expected_status": "FLAGGED",
+      "expected_rules": [
+        "INVALID_TIMESTAMP"
+      ]
+    },
+    {
+      "case_id": "TC-13",
+      "description": "Implausible elevation",
+      "record": {
+        "point_id": "N-13",
+        "project_id": "PRJ-01",
+        "point_type": "control",
+        "coord_system": "WGS84",
+        "lat": 13.04521,
+        "lon": 77.59643,
+        "elevation": 12000,
+        "observed_at": "2026-12-04T10:32:00",
+        "surveyor": "S-03",
+        "instrument": "GNSS-R1"
+      },
+      "expected_status": "FLAGGED",
+      "expected_rules": [
+        "ELEVATION_RANGE"
+      ]
+    },
+    {
+      "case_id": "TC-14",
+      "description": "Unknown point type",
+      "record": {
+        "point_id": "N-14",
+        "project_id": "PRJ-01",
+        "point_type": "benchmark",
+        "coord_system": "WGS84",
+        "lat": 13.04521,
+        "lon": 77.59643,
+        "elevation": 912.4,
+        "observed_at": "2026-12-04T10:32:00",
+        "surveyor": "S-03",
+        "instrument": "GNSS-R1"
+      },
+      "expected_status": "FLAGGED",
+      "expected_rules": [
+        "UNKNOWN_POINT_TYPE"
+      ]
+    }
+  ]
+}

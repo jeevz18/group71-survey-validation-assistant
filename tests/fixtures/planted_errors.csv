@@ -1,0 +1,15 @@
+case_id,point_id,description,expected_status,expected_rules
+TC-01,N-01,Valid WGS84 control point,ACCEPTED,
+TC-02,N-02,Valid UTM topo point,ACCEPTED,
+TC-03,N-03,Control point missing elevation,NEEDS_INFO,MISSING_FIELD
+TC-04,N-04,Unknown project ID,FLAGGED,UNKNOWN_PROJECT
+TC-05,P-17,Duplicate of saved point P-17,FLAGGED,DUPLICATE_ID
+TC-06,N-06,UTM record submitted to a WGS84 project,FLAGGED,COORD_SYSTEM_MISMATCH
+TC-07,N-07,Unsupported coordinate system,FLAGGED,UNSUPPORTED_COORD_SYSTEM
+TC-08,N-08,Latitude out of range,FLAGGED,INVALID_COORDINATES
+TC-09,N-09,Point outside the site boundary,FLAGGED,OUTSIDE_SITE
+TC-10,N-10,Observation time in the future,FLAGGED,FUTURE_TIMESTAMP
+TC-11,N-11,Observation before project start,FLAGGED,OUTSIDE_PROJECT_DATES
+TC-12,N-12,Badly formatted timestamp,FLAGGED,INVALID_TIMESTAMP
+TC-13,N-13,Implausible elevation,FLAGGED,ELEVATION_RANGE
+TC-14,N-14,Unknown point type,FLAGGED,UNKNOWN_POINT_TYPE
