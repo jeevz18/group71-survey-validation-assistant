@@ -2,7 +2,8 @@
 
 **Project:** Group 71, Geospatial Land-Survey Field-Record Validation Assistant
 **Course:** Conversational AI (S1-26_AIMLCZG521), Assignment 1, Phase I
-**Module owner:** Jeevitha A (2025AA05523), team coordinator
+**Module owner:** Jeevitha A (2025AA05523)  
+**Team coordinator:** Sai Kumar T S (2025AA05572)
 **Related documents:** `docs/interfaces.md` (function reference with examples), `docs/HANDOVER_M2.md` (what other members do)
 
 ---
