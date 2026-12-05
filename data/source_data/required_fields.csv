@@ -1,0 +1,5 @@
+point_type,field_name
+control,elevation
+control,instrument
+boundary,instrument
+topo,elevation
