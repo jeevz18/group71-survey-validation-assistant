@@ -1,0 +1,76 @@
+"""Module 3 - FastAPI endpoints. Every reply, errors included, is an ActionResult."""
+
+import logging
+from dataclasses import asdict
+from typing import Optional
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+
+from src.tools.labels import Label
+from src.tools.request_review import request_review
+from src.tools.result import ActionResult
+from src.tools.review import approve, hold, reject
+from src.tools.simulate import simulate
+from src.tools.submit import submit
+from src.tools.validate import validate
+
+log = logging.getLogger("survey.api")
+
+# One endpoint per action: record actions take a record, decisions take a point ID.
+RECORD_ACTIONS = {"validate": validate, "submit": submit, "simulate": simulate,
+                  "request-review": request_review}
+DECISION_ACTIONS = {"approve": approve, "hold": hold, "reject": reject}
+
+
+class RecordRequest(BaseModel):
+    record: dict
+
+
+class DecisionRequest(BaseModel):
+    point_id: str = Field(min_length=1)
+    note: Optional[str] = None
+
+
+def _failure(status_code, message):
+    body = asdict(ActionResult(Label.FAILED, f"{message} Nothing was changed."))
+    return JSONResponse(status_code=status_code, content=body)
+
+
+def create_app(db_path=None):
+    """db_path=None uses the configured database; tests pass a temporary one."""
+    app = FastAPI(title="Survey Validation Assistant - M3 backend")
+
+    def reply(endpoint, result, request_body):
+        log.info("endpoint=%s request=%s status=%s label=%s", endpoint, request_body,
+                 result.validation_status, result.label.value if result.label else None)
+        return asdict(result)
+
+    def record_route(name, action):
+        def endpoint(req: RecordRequest):
+            return reply(name, action(req.record, db_path=db_path), req.record)
+        return endpoint
+
+    def decision_route(name, action):
+        def endpoint(req: DecisionRequest):
+            return reply(name, action(req.point_id, note=req.note, db_path=db_path),
+                         req.model_dump())
+        return endpoint
+
+    for name, action in RECORD_ACTIONS.items():
+        app.add_api_route(f"/{name}", record_route(name, action), methods=["POST"])
+    for name, action in DECISION_ACTIONS.items():
+        app.add_api_route(f"/{name}", decision_route(name, action), methods=["POST"])
+
+    @app.exception_handler(RequestValidationError)
+    async def bad_request(request: Request, exc: RequestValidationError):
+        return _failure(422, "Invalid request.")
+
+    @app.exception_handler(Exception)
+    async def unexpected(request: Request, exc: Exception):
+        log.exception("unhandled error on %s", request.url.path)
+        return _failure(500, "Unexpected error.")
+
+    return app

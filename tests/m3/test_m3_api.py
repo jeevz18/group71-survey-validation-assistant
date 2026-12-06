@@ -1,0 +1,95 @@
+"""
+Module 3 tests - HTTP endpoints. Needs: fastapi, httpx.
+
+Run:   python -m pytest -v tests/m3/test_m3_api.py
+"""
+
+import logging
+
+import pytest
+from fastapi.testclient import TestClient
+
+from src.api.app import create_app
+from src.data import db
+
+
+@pytest.fixture()
+def post(temp_db):
+    """POST helper bound to an app that uses the temp database."""
+    client = TestClient(create_app(db_path=temp_db), raise_server_exceptions=False)
+    return lambda path, **body: client.post(path, json=body)
+
+
+def test_validate_replies_in_the_action_result_shape(post, control_point):
+    response = post("/validate", record=control_point)
+    body = response.json()
+    assert response.status_code == 200
+    assert body["label"] is None and body["validation_status"] == "NEEDS_INFO"
+    assert body["missing_fields"] == ["elevation"] and body["record"]["point_id"] == "P-90"
+
+
+def test_uc2_over_http_ask_then_merge_then_save(post, control_point, temp_db):
+    first = post("/submit", record=control_point).json()
+    assert first["label"] is None and first["missing_fields"] == ["elevation"]
+    second = post("/submit", record={**first["record"], "elevation": 912.4}).json()
+    assert second["label"] == "SUCCESS"
+    assert db.get_point("P-90", db_path=temp_db)["status"] == "ACCEPTED"
+
+
+def test_simulate_is_labelled_and_saves_nothing(post, valid_record, temp_db):
+    assert post("/simulate", record=valid_record).json()["label"] == "SIMULATED"
+    assert db.get_point("P-90", db_path=temp_db) is None
+
+
+def test_uc5_over_http_review_then_reject(post, flagged_record, temp_db):
+    sent = post("/request-review", record=flagged_record).json()
+    assert sent["label"] == "PENDING APPROVAL"
+    rejected = post("/reject", point_id="P-96", note="elevation typo").json()
+    assert rejected["label"] == "SUCCESS" and "REJECTED" in rejected["message"]
+    assert db.get_point("P-96", db_path=temp_db)["status"] == "REJECTED"
+
+
+@pytest.mark.parametrize("path, status", [("/approve", "ACCEPTED"), ("/hold", "ON_HOLD")])
+def test_reviewer_endpoints_change_the_status(post, pending_point, temp_db, path, status):
+    assert post(path, point_id=pending_point).json()["label"] == "SUCCESS"
+    assert db.get_point("P-96", db_path=temp_db)["status"] == status
+
+
+@pytest.mark.parametrize("path, body", [
+    ("/validate", {}), ("/submit", {"record": "not a dict"}),
+    ("/approve", {"point_id": ""}), ("/hold", {}),
+])
+def test_bad_payload_is_a_failed_result_not_a_crash(post, path, body):
+    response = post(path, **body)
+    assert response.status_code == 422
+    assert response.json()["label"] == "FAILED" and "Nothing was changed" in response.json()["message"]
+
+
+def test_unexpected_error_is_failed_with_500(post, valid_record, monkeypatch):
+    def boom(*args, **kwargs):
+        raise RuntimeError("disk on fire")
+    monkeypatch.setattr(db, "save_point", boom)
+    response = post("/submit", record=valid_record)
+    assert response.status_code == 500 and response.json()["label"] == "FAILED"
+
+
+def test_missing_database_is_failed_on_every_endpoint(tmp_path, valid_record):
+    client = TestClient(create_app(db_path=str(tmp_path / "nope.db")))
+    for path in ("/submit", "/request-review", "/validate"):
+        assert client.post(path, json={"record": valid_record}).json()["label"] == "FAILED"
+    assert client.post("/approve", json={"point_id": "P-96"}).json()["label"] == "FAILED"
+
+
+def test_failure_recovery_forced_outage_then_back_to_normal(post, valid_record, monkeypatch):
+    monkeypatch.setenv("SURVEY_FORCE_DB_FAILURE", "1")
+    assert post("/submit", record=valid_record).json()["label"] == "FAILED"
+    monkeypatch.delenv("SURVEY_FORCE_DB_FAILURE")
+    assert post("/submit", record=valid_record).json()["label"] == "SUCCESS"
+
+
+def test_every_request_is_logged_with_status_and_label(post, valid_record, caplog):
+    with caplog.at_level(logging.INFO, logger="survey.api"):
+        post("/submit", record=valid_record)
+    line = caplog.messages[-1]
+    assert "endpoint=submit" in line and "P-90" in line
+    assert "status=ACCEPTED" in line and "label=SUCCESS" in line
