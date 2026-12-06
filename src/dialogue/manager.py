@@ -36,6 +36,14 @@ def handle_message(session_id: str, text: str, now: datetime | None = None) -> d
     except llm.LLMError:
         return _out(replies.llm_down(), replies.FAILED, dict(state.record))
 
+    try:
+        return _dispatch(state, ex, text)
+    except db.DatabaseUnavailable:
+        # read helpers raise this when the database is down; never show it as "not found"
+        return _out(replies.outage(), replies.FAILED, dict(state.record))
+
+
+def _dispatch(state, ex: dict, text: str) -> dict:
     intent = ex["intent"]
     if intent == "record":
         return _record_turn(state, ex["fields"])

@@ -73,3 +73,21 @@ def test_sessions_are_separate(fake_db):
              "10:32 today, surveyor S-03, instrument GNSS-R1.")
     o = say("b", "912.4 m.")
     assert o["status_label"] != "SUCCESS"
+
+
+def test_database_outage_is_reported_as_failed(fake_db, monkeypatch):
+    """Negative test: with the database forced down, nothing is checked or saved."""
+    monkeypatch.setenv("SURVEY_FORCE_DB_FAILURE", "1")
+    o = say("a", "Submit topo point P-91 for PRJ-01, WGS84, lat 13.045, lon 77.596, "
+                 "elevation 905.2, 9:15 today, surveyor S-03.")
+    assert o["status_label"] == "FAILED"
+    assert "nothing was checked or saved" in o["reply"]
+    assert "SUCCESS" not in o["reply"] and not fake_db
+
+
+def test_lookup_during_outage_is_failed_not_not_found(monkeypatch):
+    """Read helpers raise DatabaseUnavailable; the bot must not say the point does not exist."""
+    monkeypatch.setenv("SURVEY_FORCE_DB_FAILURE", "1")
+    for text in ("Show me P71.", "Why was P-81 flagged?"):
+        o = say("a", text)
+        assert o["status_label"] == "FAILED" and "could not find" not in o["reply"]
