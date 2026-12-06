@@ -1,6 +1,11 @@
-"""Module 3 - startup: seed the database if it is missing, then serve the API.
+"""
+Module 3 - startup: seed the database if it is missing, then serve the API.
 
-Run:  python -m src.api.main [--host 127.0.0.1] [--port 8000]
+Run:   python -m src.api.main [--host 127.0.0.1] [--port 8000]
+
+Environment variables (both are read by src/rules/config.py):
+    SURVEY_DB_PATH=<file>          use a different database file (handy for demos and tests)
+    SURVEY_FORCE_DB_FAILURE=1      make every database call fail, to demo FAILED recovery
 """
 
 import argparse
@@ -32,12 +37,14 @@ def ensure_database(db_path=None):
 
 
 def build_app(db_path=None):
+    """Configure logging, make sure a database exists, and return the ready FastAPI app."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     ensure_database(db_path)
     return create_app(db_path=db_path)
 
 
 def main():
+    """Command-line entry point: read --host/--port and start the server."""
     parser = argparse.ArgumentParser(description="Start the survey validation backend.")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8000)

@@ -1,4 +1,16 @@
-"""Module 3 - FastAPI endpoints. Every reply, errors included, is an ActionResult."""
+"""
+Module 3 - FastAPI endpoints. Every reply, errors included, is an ActionResult.
+
+Request flow:  HTTP request -> endpoint -> action in src/tools -> ActionResult -> JSON.
+
+Endpoints (full contract with examples: docs/API_FOR_M1.md):
+    POST /validate /submit /simulate /request-review   body: {"record": {...}}
+    POST /approve /hold /reject                        body: {"point_id": "P-96", "note": "..."}
+    GET  /health  /search?text=  /points/{id}  /points/{id}/log
+
+The endpoints hold no business rules: the rule engine decides, the actions act,
+and this file only wires HTTP to them and logs each request.
+"""
 
 import logging
 from dataclasses import asdict
@@ -30,15 +42,18 @@ DECISION_ACTIONS = {"approve": approve, "hold": hold, "reject": reject}
 LOG_LIMIT = 300
 
 class RecordRequest(BaseModel):
+    """Body for the record actions. Pydantic rejects a non-dict record with a 422."""
     record: dict
 
 
 class DecisionRequest(BaseModel):
+    """Body for reviewer decisions. An empty point_id is rejected before any action runs."""
     point_id: str = Field(min_length=1)
-    note: Optional[str] = None
+    note: Optional[str] = None   # the reviewer's reason, kept in the audit log
 
 
 def _failure(status_code, message):
+    """A FAILED ActionResult as an HTTP error, so even bad requests keep the one reply shape."""
     body = asdict(ActionResult(Label.FAILED, f"{message} Nothing was changed."))
     return JSONResponse(status_code=status_code, content=body)
 
@@ -58,16 +73,21 @@ def create_app(db_path=None):
     # Factories bind name/action per route; a bare loop variable would point every route at the last action.
 
     def record_route(name, action):
+        """Build the endpoint for an action that takes a record."""
         def endpoint(req: RecordRequest):
+            """Run the action on the posted record."""
             return reply(name, action(req.record, db_path=db_path), req.record)
         return endpoint
 
     def decision_route(name, action):
+        """Build the endpoint for a reviewer decision on a point ID."""
         def endpoint(req: DecisionRequest):
+            """Apply the reviewer's decision to the point."""
             return reply(name, action(req.point_id, note=req.note, db_path=db_path),
                          req.model_dump())
         return endpoint
 
+    # Register every action from the two tables above: adding an action is one dict entry.
     for name, action in RECORD_ACTIONS.items():
         app.add_api_route(f"/{name}", record_route(name, action), methods=["POST"])
     for name, action in DECISION_ACTIONS.items():
@@ -75,20 +95,24 @@ def create_app(db_path=None):
 
     @app.get("/health")
     def health():
+        """Is the server up? Liveness only: it does not check the database."""
         # Liveness only: never touches the database, and is not logged (probes are noisy).
         return asdict(ActionResult(None, "Backend is up."))
 
     # Read-only lookups are GETs. Same reply shape, same logging.
     @app.get("/points/{point_id}")
     def read_point(point_id: str):
+        """Show one saved point."""
         return reply("point", get_point(point_id, db_path=db_path), point_id)
 
     @app.get("/points/{point_id}/log")
     def read_point_log(point_id: str):
+        """Why was this point flagged? Answers from the stored validation log."""
         return reply("point-log", point_log(point_id, db_path=db_path), point_id)
 
     @app.get("/search")
     def search(text: str):
+        """Find points for an unclear ID such as 'P71'. A guess comes back as a question."""
         return reply("search", search_points(text, db_path=db_path), text)
 
     # Even framework and unexpected errors keep the one reply shape (FAILED).

@@ -27,6 +27,7 @@ def request_review(record, db_path=None, now=None):
     """
     result = validate(record, db_path=db_path, now=now)
     if result.validation_status == config.STATUS_ACCEPTED:
+        # A clean record needs no reviewer: reword the message, then fall through to the guard below.
         result.message = f"{result.point_id} passed all checks, so it needs no review. Submit it instead."
         return result
     if result.validation_status != config.STATUS_FLAGGED:

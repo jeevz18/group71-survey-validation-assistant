@@ -15,6 +15,7 @@ def simulate(record, db_path=None, now=None):
     """
     result = validate(record, db_path=db_path, now=now) # validate() never writes
     if result.validation_status == config.STATUS_ACCEPTED:
+        # Only a pass is relabelled. Problems (NEEDS_INFO, FLAGGED) read exactly as in submit().
         result.label = Label.SIMULATED
         result.message = f"{result.point_id} passed all checks. Dry run only, so it would be saved."
     return result

@@ -7,17 +7,18 @@ from .ids import clean_point_id
 from .labels import Label, label_for_write
 from .result import ActionResult
 
-REVIEWABLE = (config.STATUS_PENDING_APPROVAL, config.STATUS_ON_HOLD)
+REVIEWABLE = (config.STATUS_PENDING_APPROVAL, config.STATUS_ON_HOLD)   # still open to a decision
 
 
 def _failed(point_id, message):
+    """One FAILED reply for every way a reviewer action can go wrong. Nothing was changed."""
     return ActionResult(Label.FAILED, f"{message} Nothing was changed.", point_id=point_id)
 
 
 def _decide(point_id, new_status, note, db_path):
     """Move a reviewable point to new_status. SUCCESS only if the update is confirmed."""
     point_id = clean_point_id(point_id)
-
+    # Read first: an outage is reported as FAILED, not raised (reads do raise DatabaseUnavailable).
     try:
         point = db.get_point(point_id, db_path=db_path)
     except db.DatabaseUnavailable:
@@ -26,6 +27,7 @@ def _decide(point_id, new_status, note, db_path):
     if point is None:
         return _failed(point_id, f"{point_id} was not found.")
 
+    # Guard: a decision only makes sense on a point still waiting for one.
     if point["status"] not in REVIEWABLE:
         return _failed(point_id, f"{point_id} is not waiting for review (status {point['status']}).")
 

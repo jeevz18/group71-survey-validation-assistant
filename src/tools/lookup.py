@@ -10,9 +10,17 @@ from .result import ActionResult
 
 
 def _fail_on_outage(lookup):
+    """
+    Decorator for the read-only lookups below: an outage becomes a FAILED reply.
+
+    The database read helpers raise DatabaseUnavailable. Catching it in one
+    place keeps each lookup free of try/except (DRY) and means the API never
+    sees an exception from a lookup.
+    """
     """A database outage becomes a FAILED reply instead of an exception."""
-    @wraps(lookup)
+    @wraps(lookup) # keep the lookup's own name and docstring
     def wrapper(key, db_path=None):
+        """Run the lookup; turn DatabaseUnavailable into FAILED."""
         try:
             return lookup(key, db_path)
         except db.DatabaseUnavailable:
@@ -23,6 +31,7 @@ def _fail_on_outage(lookup):
 def _same_id(text, point_id):
     """'P71', 'p-71' and 'P-71' all name the same point."""
     def squash(value):
+        """Upper-case and drop hyphens and spaces, so spelling differences vanish."""
         return value.upper().replace("-", "").replace(" ", "")
     return squash(text) == squash(point_id)
 
@@ -44,6 +53,7 @@ def search_points(text, db_path=None):
     """Find points for an unclear ID such as 'P71'. Ask the user when it is not certain."""
     matches = db.find_points(text, db_path=db_path)
     ids = [match["point_id"] for match in matches]
+    # Three cases: nothing found, one exact match (state it), or a guess (ask the user).
     if not matches:
         return ActionResult(None, f"No point matches '{text}'.", data=[])
     if len(ids) == 1 and _same_id(text, ids[0]): # exact match is a fact, anything else a question
@@ -58,6 +68,7 @@ def point_log(point_id, db_path=None):
     point_id = clean_point_id(point_id)
     if db.get_point(point_id, db_path=db_path) is None:
         return ActionResult(None, f"{point_id} was not found.", point_id=point_id)
+    # Answer from the validation log, never from the LLM: the reason is stored fact.
     log = db.get_validation_log(point_id, db_path=db_path)
     if not log:
         return ActionResult(None, f"No problems were logged for {point_id}.", point_id=point_id, data=[])

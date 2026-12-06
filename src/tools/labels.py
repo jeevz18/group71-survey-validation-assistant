@@ -4,6 +4,13 @@ from enum import Enum
 
 
 class Label(str, Enum):
+    """
+    The only four words the user ever sees as a result.
+
+    Inheriting from str means a Label converts to plain JSON text as-is.
+    A result with no label at all (None) means no action was taken: the
+    bot is asking a question or explaining a problem.
+    """
     SUCCESS = "SUCCESS"          # done, and the database confirmed it
     SIMULATED = "SIMULATED"      # dry run: checked only, nothing written
     FAILED = "FAILED"            # not done (outage, rejected write, bad request)
