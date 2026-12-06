@@ -17,11 +17,6 @@ def run(temp_db, test_now):
     return lambda record: submit(record, db_path=temp_db, now=test_now)
 
 
-@pytest.fixture()
-def valid_record(control_point):
-    return {**control_point, "elevation": 912.4}
-
-
 def test_valid_record_is_saved_with_success(run, temp_db, valid_record):
     result = run(valid_record)
     assert result.label is Label.SUCCESS and result.validation_status == "ACCEPTED"

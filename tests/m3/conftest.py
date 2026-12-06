@@ -30,3 +30,8 @@ def control_point():
         "observed_at": "2026-12-05T10:32:00", "surveyor": "S-03",
         "instrument": "GNSS-R1",
     }
+
+@pytest.fixture()
+def valid_record(control_point):
+    """P-90 with its elevation: passes every rule (UC2, turn 2)."""
+    return {**control_point, "elevation": 912.4}
