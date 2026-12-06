@@ -29,6 +29,7 @@ def _decide(point_id, new_status, note, db_path):
     if point["status"] not in REVIEWABLE:
         return _failed(point_id, f"{point_id} is not waiting for review (status {point['status']}).")
 
+    # update_status never raises; it returns False on failure
     changed = db.update_status(point_id, new_status, note=note, db_path=db_path)
     if not changed:
         return _failed(point_id, f"The status of {point_id} could not be updated.")

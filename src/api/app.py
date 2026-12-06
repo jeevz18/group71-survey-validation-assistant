@@ -49,6 +49,7 @@ def create_app(db_path=None):
                  result.validation_status, result.label.value if result.label else None)
         return asdict(result)
 
+    # Factories bind name/action per route; a bare loop variable would point every route at the last action.
     def record_route(name, action):
         def endpoint(req: RecordRequest):
             return reply(name, action(req.record, db_path=db_path), req.record)
@@ -83,6 +84,7 @@ def create_app(db_path=None):
     def search(text: str):
         return reply("search", search_points(text, db_path=db_path), text)        
 
+    # Even framework and unexpected errors keep the one reply shape (FAILED).
     @app.exception_handler(RequestValidationError)
     async def bad_request(request: Request, exc: RequestValidationError):
         return _failure(422, "Invalid request.")

@@ -28,4 +28,4 @@ def request_review(record, db_path=None, now=None):
     result.label = label_for_write(saved, Label.PENDING_APPROVAL)
     result.message = (f"{result.point_id} was sent to a reviewer for approval." if saved
                       else f"{result.point_id} could not be sent for review. Nothing was saved.")
-    return result
+    return result # only FLAGGED records can go to a reviewer

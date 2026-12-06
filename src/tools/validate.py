@@ -16,7 +16,7 @@ def validate(record, db_path=None, now=None):
     comes next. Only a database outage gets FAILED. Nothing is ever saved here.
     """
     outcome = validate_record(record, db_path=db_path, now=now)
-    failed = outcome["status"] == config.STATUS_ERROR
+    failed = outcome["status"] == config.STATUS_ERROR  # the only outcome that is FAILED
     return ActionResult(
         label=Label.FAILED if failed else None,
         message=explain(outcome),

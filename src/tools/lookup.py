@@ -46,7 +46,7 @@ def search_points(text, db_path=None):
     ids = [match["point_id"] for match in matches]
     if not matches:
         return ActionResult(None, f"No point matches '{text}'.", data=[])
-    if len(ids) == 1 and _same_id(text, ids[0]):
+    if len(ids) == 1 and _same_id(text, ids[0]): # exact match is a fact, anything else a question
         return ActionResult(None, f"Found {ids[0]}.", point_id=ids[0], data=matches)
     options = " or ".join(ids)
     return ActionResult(None, f"Did you mean {options}?", data=matches)

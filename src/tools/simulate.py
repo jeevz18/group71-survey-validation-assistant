@@ -13,7 +13,7 @@ def simulate(record, db_path=None, now=None):
     Same replies as validate(), except a record that passes every rule is
     labelled SIMULATED so nobody mistakes it for a real save.
     """
-    result = validate(record, db_path=db_path, now=now)
+    result = validate(record, db_path=db_path, now=now) # validate() never writes
     if result.validation_status == config.STATUS_ACCEPTED:
         result.label = Label.SIMULATED
         result.message = f"{result.point_id} passed all checks. Dry run only, so it would be saved."
