@@ -8,7 +8,8 @@ import pytest
 
 from src.data import db
 from src.tools.labels import Label
-from src.tools.review import approve, hold
+from src.tools.review import approve, hold, reject
+from src.tools.submit import submit
 
 
 @pytest.fixture()
@@ -80,3 +81,26 @@ def test_a_held_point_can_still_be_decided_later(pending_point, temp_db, status_
 def test_holding_a_point_that_is_not_pending_fails(temp_db):
     existing = db.list_points(status="ACCEPTED", db_path=temp_db)[0]["point_id"]
     assert hold(existing, db_path=temp_db).label is Label.FAILED
+
+
+def test_uc5_reject_with_a_reason(pending_point, temp_db, status_of):
+    result = reject(pending_point, note="elevation typo", db_path=temp_db)
+    assert result.label is Label.SUCCESS
+    assert result.message == "P-96 status changed to REJECTED."
+    assert status_of("P-96") == "REJECTED"
+    log = db.get_validation_log("P-96", db_path=temp_db)
+    assert any("elevation typo" in row["message"] for row in log)
+
+
+def test_a_rejected_point_is_final_for_reviewers(pending_point, temp_db, status_of):
+    reject(pending_point, db_path=temp_db)
+    assert approve(pending_point, db_path=temp_db).label is Label.FAILED
+    assert status_of("P-96") == "REJECTED"
+
+
+def test_a_corrected_record_can_be_submitted_after_a_rejection(
+        pending_point, flagged_record, temp_db, test_now, status_of):
+    reject(pending_point, note="elevation typo", db_path=temp_db)
+    fixed = submit({**flagged_record, "elevation": 905.2}, db_path=temp_db, now=test_now)
+    assert fixed.label is Label.SUCCESS
+    assert status_of("P-96") == "ACCEPTED"
