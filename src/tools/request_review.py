@@ -6,6 +6,13 @@ from src.rules import config
 from .labels import Label, label_for_write
 from .validate import validate
 
+DUPLICATE_RULE = "DUPLICATE_ID"  # rule name from Member 2's engine
+
+
+def _duplicate_reason(errors):
+    """The engine's own message if the point already exists, else None."""
+    return next((err["message"] for err in errors if err["rule"] == DUPLICATE_RULE), None)
+
 
 def request_review(record, db_path=None, now=None):
     """
@@ -15,17 +22,27 @@ def request_review(record, db_path=None, now=None):
     only if the write was confirmed. Any other validation outcome is returned
     untouched and nothing is saved: NEEDS_INFO and ERROR have nothing to
     review yet, and an ACCEPTED record should go through submit() instead.
+    A point that already exists (DUPLICATE_ID) is FAILED with the engine's
+    reason, and no write is attempted.
     """
     result = validate(record, db_path=db_path, now=now)
     if result.validation_status == config.STATUS_ACCEPTED:
         result.message = f"{result.point_id} passed all checks, so it needs no review. Submit it instead."
         return result
     if result.validation_status != config.STATUS_FLAGGED:
+            return result  # only FLAGGED records can go to a reviewer
+
+    # A point that already exists cannot be sent again. Say why, and skip the pointless write.
+    reason = _duplicate_reason(result.errors)
+    if reason:
+        result.label = Label.FAILED
+        result.message = f"{result.point_id} cannot be sent for review: {reason}. Nothing was saved"
         return result
 
+    # Save as PENDING_APPROVAL together with the rule errors, so the reviewer sees why it was flagged.
     saved = db.save_point(result.record, config.STATUS_PENDING_APPROVAL,
                           errors=result.errors, db_path=db_path)
     result.label = label_for_write(saved, Label.PENDING_APPROVAL)
     result.message = (f"{result.point_id} was sent to a reviewer for approval." if saved
                       else f"{result.point_id} could not be sent for review. Nothing was saved.")
-    return result # only FLAGGED records can go to a reviewer
+    return result

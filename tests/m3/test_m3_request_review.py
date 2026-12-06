@@ -9,6 +9,7 @@ import pytest
 from src.data import db
 from src.tools.labels import Label
 from src.tools.request_review import request_review
+from src.tools.submit import submit
 
 
 @pytest.fixture()
@@ -50,8 +51,30 @@ def test_failed_write_is_failed_never_pending(run, monkeypatch, flagged_record):
 
 def test_resending_the_same_point_is_failed_not_a_second_pending(run, flagged_record):
     assert run(flagged_record).label is Label.PENDING_APPROVAL
-    again = run(flagged_record)          # now a DUPLICATE_ID, write is refused
+    again = run(flagged_record)  # now a DUPLICATE_ID
     assert again.label is Label.FAILED
+
+def test_a_duplicate_says_why_using_the_rule_engines_own_words(run, flagged_record):
+    run(flagged_record)
+    again = run(flagged_record)
+    assert "already been recorded (PENDING_APPROVAL)" in again.message
+    assert "Nothing was saved" in again.message and "could not be sent" not in again.message
+
+
+def test_a_duplicate_never_attempts_a_write(run, monkeypatch, flagged_record):
+    run(flagged_record)
+
+    def must_not_be_called(*args, **kwargs):
+        raise AssertionError("save_point was called for a duplicate")
+
+    monkeypatch.setattr(db, "save_point", must_not_be_called)
+    assert run(flagged_record).label is Label.FAILED
+
+
+def test_a_good_point_that_already_exists_is_told_it_is_a_duplicate(run, temp_db, test_now, valid_record):
+    submit(valid_record, db_path=temp_db, now=test_now)  # P-50 is now saved as ACCEPTED
+    result = run(valid_record)
+    assert result.label is Label.FAILED and "already been recorded (ACCEPTED)" in result.message    
 
 
 def test_database_outage_is_failed(tmp_path, test_now, flagged_record):
