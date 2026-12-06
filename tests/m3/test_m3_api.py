@@ -132,3 +132,15 @@ def test_lookups_are_logged(get, caplog):
     with caplog.at_level(logging.INFO, logger="survey.api"):
         get("/search", params={"text": "P71"})
     assert "endpoint=search" in caplog.messages[-1] and "P71" in caplog.messages[-1]    
+
+
+def test_health_says_up_in_the_action_result_shape(temp_db):
+    response = TestClient(create_app(db_path=temp_db)).get("/health")
+    body = response.json()
+    assert response.status_code == 200
+    assert body["label"] is None and body["message"] == "Backend is up."
+
+
+def test_health_is_liveness_only_and_survives_a_database_outage(temp_db, monkeypatch):
+    monkeypatch.setenv("SURVEY_FORCE_DB_FAILURE", "1")
+    assert TestClient(create_app(db_path=temp_db)).get("/health").status_code == 200

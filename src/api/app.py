@@ -65,6 +65,11 @@ def create_app(db_path=None):
     for name, action in DECISION_ACTIONS.items():
         app.add_api_route(f"/{name}", decision_route(name, action), methods=["POST"])
 
+    @app.get("/health")
+    def health():
+        # Liveness only: never touches the database, and is not logged (probes are noisy).
+        return asdict(ActionResult(None, "Backend is up."))
+
     # Read-only lookups are GETs. Same reply shape, same logging.
     @app.get("/points/{point_id}")
     def read_point(point_id: str):
