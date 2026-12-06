@@ -17,12 +17,6 @@ def run(temp_db, test_now):
     return lambda record: request_review(record, db_path=temp_db, now=test_now)
 
 
-@pytest.fixture()
-def flagged_record(valid_record):
-    """UC5: P-96 with an impossible elevation (ELEVATION_RANGE)."""
-    return {**valid_record, "point_id": "P-96", "point_type": "topo", "elevation": 12000}
-
-
 def test_flagged_record_goes_to_pending_approval(run, temp_db, flagged_record):
     result = run(flagged_record)
     assert result.label is Label.PENDING_APPROVAL and result.validation_status == "FLAGGED"
