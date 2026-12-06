@@ -58,8 +58,7 @@ Relative times ("10:32 today") must be converted to ISO (`2026-12-05T10:32:00`) 
 | Dry run | `SIMULATED` | `ACCEPTED` | `"SIMULATED: nothing was saved"` |
 | Outage, bad request, or write refused | `FAILED` | any | `"Nothing was saved"` |
 
-**Rule:** say "saved" only when `label == "SUCCESS"`. `FAILED` always means nothing changed. A bad request returns HTTP 422 and an unexpected error returns 500, both with `label: "FAILED"` in the same shape.
-
+**Rule:** say "saved" only when `label == "SUCCESS"`. `FAILED` always means nothing changed. A bad request returns HTTP 422, a wrong URL or method returns 404 or 405, and an unexpected error returns 500. All of them come back with `label: "FAILED"` in the same shape.
 ## Example: UC2 (P-90, two turns)
 
 Turn 1: `POST /submit` without an elevation.

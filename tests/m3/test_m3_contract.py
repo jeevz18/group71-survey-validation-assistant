@@ -98,3 +98,15 @@ def test_a_flagged_submit_never_says_saved(temp_db, flagged_record):
     body = TestClient(create_app(db_path=temp_db)).post(
         "/submit", json={"record": flagged_record}).json()
     assert body["label"] != "SUCCESS" and "saved" not in body["message"].lower()
+
+@pytest.mark.parametrize("method, path, status", [
+    ("get", "/no-such-route", 404),       # unknown URL
+    ("get", "/submit", 405),              # right URL, wrong method
+    ("post", "/health", 405),
+    ("get", "/points/P%2F71", 404),       # encoded slash never reaches the lookup
+])
+def test_routing_errors_also_use_the_one_shape(temp_db, method, path, status):
+    response = getattr(TestClient(create_app(db_path=temp_db)), method)(path)
+    assert response.status_code == status
+    assert_contract(response.json())
+    assert response.json()["label"] == "FAILED"

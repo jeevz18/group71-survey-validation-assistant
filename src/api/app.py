@@ -8,6 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from src.tools.labels import Label
 from src.tools.lookup import get_point, point_log, search_points
@@ -98,9 +99,16 @@ def create_app(db_path=None):
         problems = [(".".join(str(part) for part in err["loc"]), err["type"]) for err in exc.errors()]
         log.warning("bad request on %s: %s", request.url.path, problems)
         return _failure(422, "Invalid request.")
+    
+    @app.exception_handler(StarletteHTTPException)
+    async def _routing_error(request: Request, exc: StarletteHTTPException):
+        """Unknown URL (404) or wrong method (405): FastAPI's default {"detail": ...} would break the one shape."""
+        log.warning("%s on %s %s", exc.status_code, request.method, request.url.path)
+        return _failure(exc.status_code, f"{exc.detail}.")    
 
     @app.exception_handler(Exception)
     async def unexpected(request: Request, exc: Exception):
+        """Last line of defence: log the traceback, answer 500 with FAILED, never crash or fake success."""        
         log.exception("unhandled error on %s", request.url.path)
         return _failure(500, "Unexpected error.")
 
