@@ -8,7 +8,7 @@ import pytest
 
 from src.data import db
 from src.tools.labels import Label
-from src.tools.review import approve
+from src.tools.review import approve, hold
 
 
 @pytest.fixture()
@@ -62,3 +62,21 @@ def test_failed_update_is_failed_never_success(pending_point, temp_db, status_of
 def test_database_outage_is_failed(tmp_path):
     result = approve("P-96", db_path=str(tmp_path / "nope.db"))
     assert result.label is Label.FAILED and "unavailable" in result.message
+
+
+def test_hold_parks_the_point_as_on_hold(pending_point, temp_db, status_of):
+    result = hold(pending_point, note="waiting for the site engineer", db_path=temp_db)
+    assert result.label is Label.SUCCESS
+    assert result.message == "P-96 status changed to ON_HOLD."
+    assert status_of("P-96") == "ON_HOLD"
+
+
+def test_a_held_point_can_still_be_decided_later(pending_point, temp_db, status_of):
+    hold(pending_point, db_path=temp_db)
+    assert approve(pending_point, db_path=temp_db).label is Label.SUCCESS
+    assert status_of("P-96") == "ACCEPTED"
+
+
+def test_holding_a_point_that_is_not_pending_fails(temp_db):
+    existing = db.list_points(status="ACCEPTED", db_path=temp_db)[0]["point_id"]
+    assert hold(existing, db_path=temp_db).label is Label.FAILED

@@ -43,3 +43,8 @@ def _decide(point_id, new_status, note, db_path):
 def approve(point_id, note=None, db_path=None):
     """Reviewer accepts the point."""
     return _decide(point_id, config.STATUS_ACCEPTED, note, db_path)
+
+
+def hold(point_id, note=None, db_path=None):
+    """Reviewer parks the point for later. It stays reviewable."""
+    return _decide(point_id, config.STATUS_ON_HOLD, note, db_path)
