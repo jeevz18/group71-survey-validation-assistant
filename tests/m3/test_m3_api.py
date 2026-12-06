@@ -1,5 +1,5 @@
 """
-Module 3 tests - HTTP endpoints. Needs: fastapi, httpx.
+Module 3 tests - HTTP endpoints. Needs: fastapi, httpx2.
 
 Run:   python -m pytest -v tests/m3/test_m3_api.py
 """
