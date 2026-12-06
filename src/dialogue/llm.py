@@ -11,7 +11,7 @@ from pathlib import Path
 
 TEMPERATURE = 0.0
 MAX_OUTPUT_TOKENS = 512
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"   # change with GEMINI_MODEL in .env
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"   # change with GEMINI_MODEL in .env
 TIMEOUT_SECONDS = 20
 
 
