@@ -4,7 +4,6 @@ from src.data import db
 from src.rules import config
 
 from .labels import label_for_write
-from .result import ActionResult
 from .validate import validate
 
 

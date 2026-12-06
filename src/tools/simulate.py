@@ -3,7 +3,6 @@
 from src.rules import config
 
 from .labels import Label
-from .result import ActionResult
 from .validate import validate
 
 
