@@ -144,3 +144,23 @@ def test_health_says_up_in_the_action_result_shape(temp_db):
 def test_health_is_liveness_only_and_survives_a_database_outage(temp_db, monkeypatch):
     monkeypatch.setenv("SURVEY_FORCE_DB_FAILURE", "1")
     assert TestClient(create_app(db_path=temp_db)).get("/health").status_code == 200
+
+def test_failed_results_are_logged_as_warnings(post, valid_record, monkeypatch, caplog):
+    monkeypatch.setenv("SURVEY_FORCE_DB_FAILURE", "1")
+    with caplog.at_level(logging.INFO, logger="survey.api"):
+        post("/submit", record=valid_record)
+    assert [r.levelno for r in caplog.records] == [logging.WARNING]
+    assert "label=FAILED" in caplog.messages[-1]
+
+
+def test_a_bad_request_is_logged_without_echoing_the_input(post, caplog):
+    with caplog.at_level(logging.INFO, logger="survey.api"):
+        post("/submit", record="secret-looking-text")
+    assert [r.levelno for r in caplog.records] == [logging.WARNING]
+    assert "/submit" in caplog.messages[-1] and "secret-looking-text" not in caplog.messages[-1]
+
+
+def test_a_huge_input_is_cut_short_in_the_log(get, caplog):
+    with caplog.at_level(logging.INFO, logger="survey.api"):
+        get("/search", params={"text": "x" * 5000})
+    assert len(caplog.messages[-1]) < 500    

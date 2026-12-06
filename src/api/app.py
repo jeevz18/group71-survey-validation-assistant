@@ -25,6 +25,8 @@ RECORD_ACTIONS = {"validate": validate, "submit": submit, "simulate": simulate,
                   "request-review": request_review}
 DECISION_ACTIONS = {"approve": approve, "hold": hold, "reject": reject}
 
+# Longest slice of a request shown in the log, so one huge input cannot flood it.
+LOG_LIMIT = 300
 
 class RecordRequest(BaseModel):
     record: dict
@@ -45,11 +47,15 @@ def create_app(db_path=None):
     app = FastAPI(title="Survey Validation Assistant - M3 backend")
 
     def reply(endpoint, result, request_body):
-        log.info("endpoint=%s request=%s status=%s label=%s", endpoint, request_body,
-                 result.validation_status, result.label.value if result.label else None)
+        """Log one line per request (input, status, label), then return the result as a dict."""
+        # FAILED is logged as a WARNING so problems can be filtered out of the normal traffic.
+        level = logging.WARNING if result.label is Label.FAILED else logging.INFO
+        log.log(level, "endpoint=%s request=%.*s status=%s label=%s", endpoint, LOG_LIMIT,
+                request_body, result.validation_status, result.label.value if result.label else None)
         return asdict(result)
 
     # Factories bind name/action per route; a bare loop variable would point every route at the last action.
+
     def record_route(name, action):
         def endpoint(req: RecordRequest):
             return reply(name, action(req.record, db_path=db_path), req.record)
@@ -87,6 +93,10 @@ def create_app(db_path=None):
     # Even framework and unexpected errors keep the one reply shape (FAILED).
     @app.exception_handler(RequestValidationError)
     async def bad_request(request: Request, exc: RequestValidationError):
+        """Malformed body or missing parameter: 422 with a FAILED reply."""
+        # Log where and why (field + error type) but never the input itself.
+        problems = [(".".join(str(part) for part in err["loc"]), err["type"]) for err in exc.errors()]
+        log.warning("bad request on %s: %s", request.url.path, problems)
         return _failure(422, "Invalid request.")
 
     @app.exception_handler(Exception)
