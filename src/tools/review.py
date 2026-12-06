@@ -3,6 +3,7 @@
 from src.data import db
 from src.rules import config
 
+from .ids import clean_point_id
 from .labels import Label, label_for_write
 from .result import ActionResult
 
@@ -15,8 +16,7 @@ def _failed(point_id, message):
 
 def _decide(point_id, new_status, note, db_path):
     """Move a reviewable point to new_status. SUCCESS only if the update is confirmed."""
-    if isinstance(point_id, str):
-        point_id = point_id.strip().upper()
+    point_id = clean_point_id(point_id)
 
     try:
         point = db.get_point(point_id, db_path=db_path)
