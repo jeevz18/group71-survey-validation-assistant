@@ -1,5 +1,5 @@
 """
-Module 3 contract tests — lock what docs/API_FOR_M1.md promises to Sai and Spoorthy.
+Module 3 contract tests - lock what docs/API_FOR_M1.md promises to Sai and Spoorthy.
 
 Run:  python -m pytest -v tests/m3/test_m3_contract.py
 """
@@ -72,7 +72,7 @@ def test_the_documented_routes_are_exactly_the_real_routes(temp_db):
     ("missing", (None, "NEEDS_INFO")),
     ("flagged", (None, "FLAGGED")),
     ("dry_run", ("SIMULATED", "ACCEPTED")),
-    ("review", ("PENDING_APPROVAL", "FLAGGED")),
+    ("review", ("PENDING APPROVAL", "FLAGGED")),
 ])
 def test_the_documented_label_table_is_true(temp_db, valid_record, flagged_record,
                                             situation, expected):

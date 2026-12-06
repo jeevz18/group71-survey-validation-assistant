@@ -18,7 +18,7 @@ def request_review(record, db_path=None, now=None):
     """
     Save a FLAGGED record as PENDING_APPROVAL so a reviewer can decide.
 
-    Call this only after the user agreed to it. The label is PENDING_APPROVAL
+    Call this only after the user agreed to it. The label is PENDING APPROVAL
     only if the write was confirmed. Any other validation outcome is returned
     untouched and nothing is saved: NEEDS_INFO and ERROR have nothing to
     review yet, and an ACCEPTED record should go through submit() instead.
@@ -36,7 +36,7 @@ def request_review(record, db_path=None, now=None):
     reason = _duplicate_reason(result.errors)
     if reason:
         result.label = Label.FAILED
-        result.message = f"{result.point_id} cannot be sent for review: {reason}. Nothing was saved"
+        result.message = f"{result.point_id} cannot be sent for review: {reason}. Nothing was saved."
         return result
 
     # Save as PENDING_APPROVAL together with the rule errors, so the reviewer sees why it was flagged.

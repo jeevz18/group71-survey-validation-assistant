@@ -74,7 +74,7 @@ def test_a_duplicate_never_attempts_a_write(run, monkeypatch, flagged_record):
 def test_a_good_point_that_already_exists_is_told_it_is_a_duplicate(run, temp_db, test_now, valid_record):
     submit(valid_record, db_path=temp_db, now=test_now)  # P-50 is now saved as ACCEPTED
     result = run(valid_record)
-    assert result.label is Label.FAILED and "already been recorded (ACCEPTED)" in result.message    
+    assert result.label is Label.FAILED and "already been recorded (ACCEPTED)" in result.message
 
 
 def test_database_outage_is_failed(tmp_path, test_now, flagged_record):

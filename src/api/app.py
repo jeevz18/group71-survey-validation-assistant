@@ -89,26 +89,26 @@ def create_app(db_path=None):
 
     @app.get("/search")
     def search(text: str):
-        return reply("search", search_points(text, db_path=db_path), text)        
+        return reply("search", search_points(text, db_path=db_path), text)
 
     # Even framework and unexpected errors keep the one reply shape (FAILED).
     @app.exception_handler(RequestValidationError)
-    async def bad_request(request: Request, exc: RequestValidationError):
+    async def _bad_request(request: Request, exc: RequestValidationError):
         """Malformed body or missing parameter: 422 with a FAILED reply."""
         # Log where and why (field + error type) but never the input itself.
         problems = [(".".join(str(part) for part in err["loc"]), err["type"]) for err in exc.errors()]
         log.warning("bad request on %s: %s", request.url.path, problems)
         return _failure(422, "Invalid request.")
-    
+
     @app.exception_handler(StarletteHTTPException)
     async def _routing_error(request: Request, exc: StarletteHTTPException):
         """Unknown URL (404) or wrong method (405): FastAPI's default {"detail": ...} would break the one shape."""
         log.warning("%s on %s %s", exc.status_code, request.method, request.url.path)
-        return _failure(exc.status_code, f"{exc.detail}.")    
+        return _failure(exc.status_code, f"{exc.detail}.")
 
     @app.exception_handler(Exception)
-    async def unexpected(request: Request, exc: Exception):
-        """Last line of defence: log the traceback, answer 500 with FAILED, never crash or fake success."""        
+    async def _unexpected(request: Request, exc: Exception):
+        """Last line of defence: log the traceback, answer 500 with FAILED, never crash or fake success."""
         log.exception("unhandled error on %s", request.url.path)
         return _failure(500, "Unexpected error.")
 

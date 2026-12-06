@@ -131,7 +131,7 @@ def test_lookups_report_failed_when_the_database_is_missing(tmp_path):
 def test_lookups_are_logged(get, caplog):
     with caplog.at_level(logging.INFO, logger="survey.api"):
         get("/search", params={"text": "P71"})
-    assert "endpoint=search" in caplog.messages[-1] and "P71" in caplog.messages[-1]    
+    assert "endpoint=search" in caplog.messages[-1] and "P71" in caplog.messages[-1]
 
 
 def test_health_says_up_in_the_action_result_shape(temp_db):
@@ -163,4 +163,4 @@ def test_a_bad_request_is_logged_without_echoing_the_input(post, caplog):
 def test_a_huge_input_is_cut_short_in_the_log(get, caplog):
     with caplog.at_level(logging.INFO, logger="survey.api"):
         get("/search", params={"text": "x" * 5000})
-    assert len(caplog.messages[-1]) < 500    
+    assert len(caplog.messages[-1]) < 500

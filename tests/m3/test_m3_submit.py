@@ -24,6 +24,12 @@ def test_valid_record_is_saved_with_success(run, temp_db, valid_record):
     assert db.get_point("P-90", db_path=temp_db)["status"] == "ACCEPTED"
 
 
+def test_needs_info_saves_nothing_and_asks(run, temp_db, control_point):
+    result = run(control_point)
+    assert result.label is None and result.missing_fields == ["elevation"]
+    assert db.get_point("P-90", db_path=temp_db) is None
+
+
 def test_flagged_record_is_not_saved(run, temp_db, valid_record):
     result = run({**valid_record, "elevation": 12000})
     assert result.label is None and result.validation_status == "FLAGGED"
