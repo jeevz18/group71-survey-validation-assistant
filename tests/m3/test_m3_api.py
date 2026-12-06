@@ -93,3 +93,42 @@ def test_every_request_is_logged_with_status_and_label(post, valid_record, caplo
     line = caplog.messages[-1]
     assert "endpoint=submit" in line and "P-90" in line
     assert "status=ACCEPTED" in line and "label=SUCCESS" in line
+
+@pytest.fixture()
+def get(temp_db):
+    """GET helper bound to an app that uses the temp database."""
+    client = TestClient(create_app(db_path=temp_db), raise_server_exceptions=False)
+    return client.get
+
+
+def test_uc4_lookup_with_a_missing_hyphen(get):
+    body = get("/search", params={"text": "P71"}).json()
+    assert body["message"] == "Found P-71." and body["data"][0]["point_id"] == "P-71"
+
+
+def test_get_point_over_http(get):
+    response = get("/points/P-71")
+    assert response.status_code == 200 and response.json()["data"]["status"] == "ACCEPTED"
+    assert get("/points/P-404").json()["message"] == "P-404 was not found."
+
+
+def test_uc4_why_was_it_flagged_over_http(get, pending_point):
+    body = get(f"/points/{pending_point}/log").json()
+    assert "ELEVATION_RANGE" in [row["rule"] for row in body["data"]]
+
+
+def test_search_without_text_is_a_failed_result(get):
+    response = get("/search")
+    assert response.status_code == 422 and response.json()["label"] == "FAILED"
+
+
+def test_lookups_report_failed_when_the_database_is_missing(tmp_path):
+    client = TestClient(create_app(db_path=str(tmp_path / "nope.db")))
+    for url in ("/points/P-71", "/points/P-71/log", "/search?text=P71"):
+        assert client.get(url).json()["label"] == "FAILED"
+
+
+def test_lookups_are_logged(get, caplog):
+    with caplog.at_level(logging.INFO, logger="survey.api"):
+        get("/search", params={"text": "P71"})
+    assert "endpoint=search" in caplog.messages[-1] and "P71" in caplog.messages[-1]    

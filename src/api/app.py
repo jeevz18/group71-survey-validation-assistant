@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from src.tools.labels import Label
+from src.tools.lookup import get_point, point_log, search_points
 from src.tools.request_review import request_review
 from src.tools.result import ActionResult
 from src.tools.review import approve, hold, reject
@@ -63,6 +64,19 @@ def create_app(db_path=None):
         app.add_api_route(f"/{name}", record_route(name, action), methods=["POST"])
     for name, action in DECISION_ACTIONS.items():
         app.add_api_route(f"/{name}", decision_route(name, action), methods=["POST"])
+
+    # Read-only lookups are GETs. Same reply shape, same logging.
+    @app.get("/points/{point_id}")
+    def read_point(point_id: str):
+        return reply("point", get_point(point_id, db_path=db_path), point_id)
+
+    @app.get("/points/{point_id}/log")
+    def read_point_log(point_id: str):
+        return reply("point-log", point_log(point_id, db_path=db_path), point_id)
+
+    @app.get("/search")
+    def search(text: str):
+        return reply("search", search_points(text, db_path=db_path), text)        
 
     @app.exception_handler(RequestValidationError)
     async def bad_request(request: Request, exc: RequestValidationError):
