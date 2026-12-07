@@ -1,0 +1,106 @@
+"""
+Module 3 tests - reviewer actions.
+
+Run:   python -m pytest -v tests/m3/test_m3_review.py
+"""
+
+import pytest
+
+from src.data import db
+from src.tools.labels import Label
+from src.tools.review import approve, hold, reject
+from src.tools.submit import submit
+
+
+@pytest.fixture()
+def status_of(temp_db):
+    return lambda point_id: db.get_point(point_id, db_path=temp_db)["status"]
+
+
+def test_approve_moves_pending_to_accepted(pending_point, temp_db, status_of):
+    result = approve(pending_point, db_path=temp_db)
+    assert result.label is Label.SUCCESS and result.point_id == "P-96"
+    assert result.message == "P-96 status changed to ACCEPTED."
+    assert status_of("P-96") == "ACCEPTED"
+
+
+def test_the_decision_and_note_are_in_the_audit_log(pending_point, temp_db):
+    approve(pending_point, note="reading confirmed on site", db_path=temp_db)
+    log = db.get_validation_log("P-96", db_path=temp_db)
+    changes = [row for row in log if row["rule"] == "STATUS_CHANGE"]
+    assert len(changes) == 1 and "reading confirmed on site" in changes[0]["message"]
+
+
+def test_point_id_is_cleaned_up(pending_point, temp_db, status_of):
+    assert approve(" p-96 ", db_path=temp_db).label is Label.SUCCESS
+    assert status_of("P-96") == "ACCEPTED"
+
+
+def test_unknown_point_fails(temp_db):
+    result = approve("P-404", db_path=temp_db)
+    assert result.label is Label.FAILED and "not found" in result.message
+
+
+def test_point_not_waiting_for_review_is_left_alone(temp_db, status_of):
+    existing = db.list_points(status="ACCEPTED", db_path=temp_db)[0]["point_id"]
+    result = approve(existing, db_path=temp_db)
+    assert result.label is Label.FAILED and "not waiting for review" in result.message
+    assert status_of(existing) == "ACCEPTED"
+
+
+def test_a_second_decision_on_the_same_point_fails(pending_point, temp_db):
+    assert approve(pending_point, db_path=temp_db).label is Label.SUCCESS
+    assert approve(pending_point, db_path=temp_db).label is Label.FAILED
+
+
+def test_failed_update_is_failed_never_success(pending_point, temp_db, status_of, monkeypatch):
+    monkeypatch.setattr(db, "update_status", lambda *args, **kwargs: False)
+    result = approve(pending_point, db_path=temp_db)
+    assert result.label is Label.FAILED and "could not be updated" in result.message
+    assert status_of("P-96") == "PENDING_APPROVAL"
+
+
+def test_database_outage_is_failed(tmp_path):
+    result = approve("P-96", db_path=str(tmp_path / "nope.db"))
+    assert result.label is Label.FAILED and "unavailable" in result.message
+
+
+def test_hold_parks_the_point_as_on_hold(pending_point, temp_db, status_of):
+    result = hold(pending_point, note="waiting for the site engineer", db_path=temp_db)
+    assert result.label is Label.SUCCESS
+    assert result.message == "P-96 status changed to ON_HOLD."
+    assert status_of("P-96") == "ON_HOLD"
+
+
+def test_a_held_point_can_still_be_decided_later(pending_point, temp_db, status_of):
+    hold(pending_point, db_path=temp_db)
+    assert approve(pending_point, db_path=temp_db).label is Label.SUCCESS
+    assert status_of("P-96") == "ACCEPTED"
+
+
+def test_holding_a_point_that_is_not_pending_fails(temp_db):
+    existing = db.list_points(status="ACCEPTED", db_path=temp_db)[0]["point_id"]
+    assert hold(existing, db_path=temp_db).label is Label.FAILED
+
+
+def test_uc5_reject_with_a_reason(pending_point, temp_db, status_of):
+    result = reject(pending_point, note="elevation typo", db_path=temp_db)
+    assert result.label is Label.SUCCESS
+    assert result.message == "P-96 status changed to REJECTED."
+    assert status_of("P-96") == "REJECTED"
+    log = db.get_validation_log("P-96", db_path=temp_db)
+    assert any("elevation typo" in row["message"] for row in log)
+
+
+def test_a_rejected_point_is_final_for_reviewers(pending_point, temp_db, status_of):
+    reject(pending_point, db_path=temp_db)
+    assert approve(pending_point, db_path=temp_db).label is Label.FAILED
+    assert status_of("P-96") == "REJECTED"
+
+
+def test_a_corrected_record_can_be_submitted_after_a_rejection(
+        pending_point, flagged_record, temp_db, test_now, status_of):
+    reject(pending_point, note="elevation typo", db_path=temp_db)
+    fixed = submit({**flagged_record, "elevation": 905.2}, db_path=temp_db, now=test_now)
+    assert fixed.label is Label.SUCCESS
+    assert status_of("P-96") == "ACCEPTED"

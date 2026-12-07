@@ -1,0 +1,58 @@
+"""Module 3 - reviewer actions: approve, hold or reject a point sent for review."""
+
+from src.data import db
+from src.rules import config
+
+from .ids import clean_point_id
+from .labels import Label, label_for_write
+from .result import ActionResult
+
+REVIEWABLE = (config.STATUS_PENDING_APPROVAL, config.STATUS_ON_HOLD)   # still open to a decision
+
+
+def _failed(point_id, message):
+    """One FAILED reply for every way a reviewer action can go wrong. Nothing was changed."""
+    return ActionResult(Label.FAILED, f"{message} Nothing was changed.", point_id=point_id)
+
+
+def _decide(point_id, new_status, note, db_path):
+    """Move a reviewable point to new_status. SUCCESS only if the update is confirmed."""
+    point_id = clean_point_id(point_id)
+    # Read first: an outage is reported as FAILED, not raised (reads do raise DatabaseUnavailable).
+    try:
+        point = db.get_point(point_id, db_path=db_path)
+    except db.DatabaseUnavailable:
+        return _failed(point_id, "The survey database is unavailable.")
+
+    if point is None:
+        return _failed(point_id, f"{point_id} was not found.")
+
+    # Guard: a decision only makes sense on a point still waiting for one.
+    if point["status"] not in REVIEWABLE:
+        return _failed(point_id, f"{point_id} is not waiting for review (status {point['status']}).")
+
+    # update_status never raises; it returns False on failure
+    changed = db.update_status(point_id, new_status, note=note, db_path=db_path)
+    if not changed:
+        return _failed(point_id, f"The status of {point_id} could not be updated.")
+
+    return ActionResult(
+        label_for_write(changed),
+        f"{point_id} status changed to {new_status}.",
+        point_id=point_id,
+    )
+
+
+def approve(point_id, note=None, db_path=None):
+    """Reviewer accepts the point."""
+    return _decide(point_id, config.STATUS_ACCEPTED, note, db_path)
+
+
+def hold(point_id, note=None, db_path=None):
+    """Reviewer parks the point for later. It stays reviewable."""
+    return _decide(point_id, config.STATUS_ON_HOLD, note, db_path)
+
+
+def reject(point_id, note=None, db_path=None):
+    """Reviewer rejects the point. A corrected record can be submitted again."""
+    return _decide(point_id, config.STATUS_REJECTED, note, db_path)
