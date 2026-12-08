@@ -27,7 +27,7 @@ Field names (exact): %s.
 Rules:
 - Include ONLY values the user stated. Never guess or invent a value. Omit unknown fields.
 - point_type is one of control, boundary, topo. coord_system is WGS84 or UTM.
-- lat, lon, easting, northing, utm_zone, elevation are numbers (no units). A bare "912.4 m" is elevation.
+- lat, lon, easting, northing, utm_zone, elevation are numbers (no units). A message that is only a number, optionally with a unit (for example "912.4 m"), is intent "record" with elevation set to that number.
 - observed_at is ISO 8601 like 2026-12-05T10:32:00. Convert "today", "yesterday" etc. using the
   current date and time given below. If the user gives a time but no date, assume today.
 - intent "record": the user submits, corrects or supplies record data.
