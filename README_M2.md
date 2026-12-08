@@ -9,7 +9,7 @@ pip install -r requirements.txt
 python -m src.data.seed          # build data/survey.db and the test fixtures
 python -m src.data.export_csv    # optional: write the source data as CSV to data/source_data/
 python -m src.rules.demo         # show every planted case being validated
-pytest -v tests/test_m2_rules.py # run Module 2 tests (30 tests)
+pytest -v tests/test_m2_rules.py # run Module 2 tests (31 tests)
 ```
 
 ## Folder layout

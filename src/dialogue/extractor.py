@@ -27,7 +27,7 @@ Field names (exact): %s.
 Rules:
 - Include ONLY values the user stated. Never guess or invent a value. Omit unknown fields.
 - point_type is one of control, boundary, topo. coord_system is WGS84 or UTM.
-- lat, lon, easting, northing, elevation are numbers (no units). A bare "912.4 m" is elevation.
+- lat, lon, easting, northing, utm_zone, elevation are numbers (no units). A bare "912.4 m" is elevation.
 - observed_at is ISO 8601 like 2026-12-05T10:32:00. Convert "today", "yesterday" etc. using the
   current date and time given below. If the user gives a time but no date, assume today.
 - intent "record": the user submits, corrects or supplies record data.
@@ -84,11 +84,16 @@ def _fake_extract(text: str, now: datetime) -> dict:
         f["coord_system"] = "UTM"
     for name, pat in [("lat", r"\blat(?:itude)?\b\s*(?:is|=|:)?\s*(-?\d+(?:\.\d+)?)"),
                       ("lon", r"\blon(?:gitude)?\b\s*(?:is|=|:)?\s*(-?\d+(?:\.\d+)?)"),
+                      ("easting", r"\beasting\b\s*(?:is|=|:)?\s*(-?\d+(?:\.\d+)?)"),
+                      ("northing", r"\bnorthing\b\s*(?:is|=|:)?\s*(-?\d+(?:\.\d+)?)"),
                       ("elevation", r"\belevation\b\s*(?:is|=|:)?\s*(-?\d+(?:\.\d+)?)"),
                       ("surveyor", r"\bsurveyor\b\s*(?:is|=|:)?\s*([A-Za-z]+-?\d+)"),
                       ("instrument", r"\binstrument\b\s*(?:is|=|:)?\s*([A-Za-z0-9-]+)")]:
         if m := re.search(pat, t, re.I):
             f[name] = m.group(1)
+    zone_pattern = r"\b(?:utm(?:\s+zone)?|zone)\s*(?:is|=|:)?\s*(\d{1,2})(?:\s*[NS])?\b"
+    if m := re.search(zone_pattern, t, re.I):
+        f["utm_zone"] = int(m.group(1))
     if "elevation" not in f and (m := re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)\s*m\.?\s*", t, re.I)):
         f["elevation"] = m.group(1)
     if m := re.search(r"(\d{1,2}):(\d{2})\s*(?:today)?", t):

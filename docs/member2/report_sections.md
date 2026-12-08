@@ -32,7 +32,7 @@ Copy these sections into the shared report. Replace each **[square bracket]** wi
 | FR2 | Generate reproducible synthetic data (fixed random seed) | `src/data/seed.py` |
 | FR3 | Report which required fields are missing so that the chatbot can ask for them (NEEDS_INFO) | `check_required_fields`, `missing_fields` |
 | FR4 | Check that the project exists and the point type is known | `check_project_exists`, `check_point_type` |
-| FR5 | Check the coordinate system: supported, and the same as the project's | `check_coord_system` |
+| FR5 | Check the coordinate system and UTM zone against the project | `check_coord_system` |
 | FR6 | Check that coordinates are numeric, in a valid range, and inside the project site | `check_coordinates`, `check_inside_site` |
 | FR7 | Check the timestamp: valid, not in the future, within project dates | `check_timestamp` |
 | FR8 | Check that the elevation is plausible | `check_elevation` |
@@ -48,7 +48,7 @@ Copy these sections into the shared report. Replace each **[square bracket]** wi
 |---|---|---|---|---|
 | O1 | Planted test cases give the expected result | 14/14 | `python -m src.rules.demo` | **14/14** |
 | O2 | Every rule is triggered by at least one planted case | 12/12 rules | `tests/fixtures/test_cases.json` | **12/12** |
-| O3 | Module 2 unit tests pass | 100 % | `pytest -v tests/test_m2_rules.py` | **30/30** |
+| O3 | Module 2 unit tests pass | 100 % | `pytest -v tests/test_m2_rules.py` | **31/31** |
 | O4 | No false success | 0 cases where an invalid record or a database failure is reported as saved | robustness tests | **0** |
 | O5 | Validation time per record | < 50 ms | average of 10 runs over the 14 cases | **1.8 ms** (development laptop); [Prayogshala value] |
 | O6 | Missing information is asked for, not rejected | every incomplete record gives NEEDS_INFO with the field names | TC-03 and unit tests | **Yes** |
@@ -105,7 +105,7 @@ User message ──> Module 1 (LLM extracts fields) ──> record (dict)
 | UNKNOWN_PROJECT | project exists |
 | DUPLICATE_ID | point not already ACCEPTED / PENDING_APPROVAL / ON_HOLD |
 | UNSUPPORTED_COORD_SYSTEM | WGS84 or UTM only |
-| COORD_SYSTEM_MISMATCH | same system as the project |
+| COORD_SYSTEM_MISMATCH | same coordinate system and UTM zone as the project |
 | INVALID_COORDINATES | numeric and within the valid range (lat ±90, lon ±180, UTM ranges, zone 1–60) |
 | OUTSIDE_SITE | inside the project's boundary box (checked only if the coordinates are valid) |
 | INVALID_TIMESTAMP | ISO format |
@@ -137,7 +137,7 @@ All thresholds are in `src/rules/config.py`.
 **Screenshots (BITS Prayogshala):**
 [Screenshot 1: `python -m src.data.seed`]
 [Screenshot 2: `python -m src.rules.demo`, 14 cases PASS]
-[Screenshot 3: `pytest -v tests/test_m2_rules.py`, 30 passed]
+[Screenshot 3: `pytest -v tests/test_m2_rules.py`, 31 passed]
 
 **Reproducibility:** Python 3.13.9, pytest 9.2.0, SQLite from the Python standard library, random seed 42, test time fixed at 2026-12-05T12:00:00 (`test_now` in `tests/fixtures/test_cases.json`). Commands are in `README_M2.md`. [Add the Python version used on Prayogshala.]
 
@@ -161,7 +161,7 @@ All projects, site names, point IDs, coordinates, elevations, surveyor codes (S-
 
 | Member | Reg. no. | Technical contribution | Video timestamp | Demonstrated component | Repository evidence |
 |---|---|---|---|---|---|
-| 2: Jeevitha A | 2025AA05523 | Data and rule engine: SQLite schema, synthetic data generator, 12 validation rules, database helper functions, 30 unit tests, 14 planted test cases, interface document | [mm:ss–mm:ss] | Seeding the database, rules demo on 14 planted cases, 30 tests passing | `src/data/*`, `src/rules/*`, `tests/test_m2_rules.py`, `tests/fixtures/*`, `docs/interfaces.md`; commits [IDs] |
+| 2: Jeevitha A | 2025AA05523 | Data and rule engine: SQLite schema, synthetic data generator, 12 validation rules, database helper functions, 31 unit tests, 14 planted test cases, interface document | [mm:ss–mm:ss] | Seeding the database, rules demo on 14 planted cases, 31 tests passing | `src/data/*`, `src/rules/*`, `tests/test_m2_rules.py`, `tests/fixtures/*`, `docs/interfaces.md`; commits [IDs] |
 
 ## 8. AI-assistance disclosure (your own line; send it to Sai Kumar T S, who collects everyone's as coordinator)
 [Write honestly, for example: "An AI coding assistant (Claude) was used to help write and debug parts of the Module 2 code, tests and documentation. Jeevitha A reviewed, ran and tested all code and can explain every function."]

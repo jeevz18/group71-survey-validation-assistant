@@ -85,6 +85,15 @@ def test_non_numeric_coordinate_is_flagged(temp_db):
     assert result["errors"][0]["rule"] == "INVALID_COORDINATES"
 
 
+def test_utm_zone_must_match_project(temp_db):
+    record = dict(CASES[1]["record"], point_id="N-UTM-WRONG-ZONE", utm_zone=44)
+    result = validate_record(record, db_path=temp_db, now=TEST_NOW)
+    assert result["status"] == "FLAGGED"
+    assert [(error["rule"], error["field"]) for error in result["errors"]] == [
+        ("COORD_SYSTEM_MISMATCH", "utm_zone")
+    ]
+
+
 def test_empty_record_does_not_crash(temp_db):
     result = validate_record({}, db_path=temp_db, now=TEST_NOW)
     assert result["status"] == "NEEDS_INFO"
