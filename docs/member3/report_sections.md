@@ -17,7 +17,7 @@ Insert these from `docs/M3_DESIGN.md`:
 | Figure 3 | User-to-response pipeline in 14 numbered steps (steps 5 to 11 are Module 3) | pipeline |
 | Figure 4 | How the rule engine's result becomes a label: SUCCESS, SIMULATED, PENDING APPROVAL or FAILED | data flow |
 
-Modules 1 and 4 are drawn as in Module 2's Figure 1. [Ask Sai Kumar T S and Spoorthy N Kumar to confirm how their parts are deployed.]
+The Streamlit `ChatService` calls Module 1's `handle_message` once per turn. The dialogue manager calls the shared API client for Module 3 actions; only the backend reaches Module 2 for validation and persistence.
 
 ## 2. Design choices and technology decision table (add to the combined table)
 

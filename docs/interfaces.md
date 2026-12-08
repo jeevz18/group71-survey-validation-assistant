@@ -63,7 +63,7 @@ Numbers may arrive as text ("13.0452"); the validator converts them.
 | DUPLICATE_ID | Point ID already saved as ACCEPTED, PENDING_APPROVAL or ON_HOLD. A point saved as FLAGGED, NEEDS_INFO or REJECTED **can be resubmitted** with corrections. |
 | DATABASE_UNAVAILABLE | Only with status ERROR: the database is missing or broken |
 | UNSUPPORTED_COORD_SYSTEM | Not WGS84 or UTM |
-| COORD_SYSTEM_MISMATCH | Different system from the project's |
+| COORD_SYSTEM_MISMATCH | Different coordinate system or UTM zone from the project's |
 | INVALID_COORDINATES | Not a number, or outside valid range |
 | OUTSIDE_SITE | Outside the project's boundary box |
 | INVALID_TIMESTAMP | Not a valid ISO timestamp |

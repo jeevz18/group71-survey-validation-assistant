@@ -87,9 +87,9 @@ flowchart LR
     style M2 fill:#edf7f6,stroke:#00695c 
 ```
 
-*Figure 1: System architecture. The user's text goes through the UI (Module 4) to the dialogue manager (Module 1), which asks the LLM to extract a record. The dialogue manager calls the backend (Module 3) over HTTP. The backend calls Module 2 inside the same Python process, and Module 2 reads or writes the SQLite file. The reply returns along the same path. Each module has its own colour. Modules 1 and 4 are drawn as in Module 2's Figure 1; their owners confirm how they are deployed.*
+*Figure 1: System architecture. The user's text goes through the Streamlit UI (Module 4) to the dialogue manager (Module 1), which uses the LLM to extract intent and fields. The manager calls the backend (Module 3) over HTTP. The backend calls Module 2 inside the same Python process, and Module 2 reads or writes the SQLite file. The reply returns along the same path. The UI and dialogue manager run in the Streamlit process; the API and data/rule modules run in the backend process.*
 
-Module 3 runs as one process started with `python -m src.api.main`. Module 2 is a library inside it, so there is no second server, no network hop to the database and no key needed for the backend.
+The Streamlit process calls `src.dialogue.manager.handle_message` once per turn. The manager extracts the intent and uses the shared `src.api.client.ApiClient` to call this backend over HTTP; the manager does not access Module 2 directly. Module 3 runs as one process started with `python -m src.api.main`. Module 2 is a library inside it, so there is no second server, no network hop to the database and no key needed for the backend.
 
 ## 4. Components
 
@@ -150,6 +150,7 @@ flowchart TB
 |---|---|---|
 | `src/api/app.py` | HTTP layer: routes, request models, request logging, error handlers | `create_app` |
 | `src/api/main.py` | startup: seed the database if missing, then serve | `ensure_database`, `build_app`, `main` |
+| `src/api/client.py` | shared HTTP client used by dialogue and UI code | `ApiClient`, `format_reply` |
 | `src/tools/validate.py` | check a record with the rule engine; writes nothing | `validate` |
 | `src/tools/submit.py` | validate, then save only if every rule passed | `submit` |
 | `src/tools/simulate.py` | dry run of submit; labelled `SIMULATED`; never writes | `simulate` |
@@ -182,8 +183,8 @@ sequenceDiagram
     end
 
     U->>UI: types text
-    UI->>DM: sends the text
-    DM->>DM: LLM extracts the record (ISO times, field names)
+    UI->>DM: ChatService calls handle_message(session_id, text)
+    DM->>DM: LLM extracts the intent and fields
     DM->>API: POST /submit with the record
     rect rgba(230,81,0,0.12)
         API->>API: Pydantic checks the body shape
@@ -317,8 +318,8 @@ flowchart TD
 | Storage | **SQLite** | in the suggested stack; one file; standard library | PostgreSQL or MySQL: needs a server | M2 |
 | Validation logic | **Plain Python rules**, thresholds in `config.py` | deterministic and unit-testable; the LLM cannot approve records | LLM judging validity: not repeatable | M2 |
 | Synthetic data | **Seeded Python generator** (seed 42) | identical data on every machine | hand-made CSV: hard to keep consistent | M2 |
-| LLM and extraction | **to be added by Sai Kumar T S** | | | M1 |
-| Dialogue state | **to be added by Sai Kumar T S** | | | M1 |
-| Chat UI | **to be added by Spoorthy N Kumar** | | | M4 |
+| LLM and extraction | **Gemini JSON extraction** (`gemini-3.5-flash-lite` by default); deterministic fake provider for tests | converts user language into constrained intent/field JSON; validation remains deterministic | handwritten parser only: too limited for free-form language | M1 |
+| Dialogue state | **In-memory session state** keyed by `session_id`; `handle_message` routes through Module 3's API client | supports clarification and correction without repeating earlier fields; keeps M2 behind M3 | stateless turns: loses multi-turn record context | M1 |
+| Chat UI | **Streamlit** with a thin `ChatService` adapter that calls `handle_message`; API calls use the shared client | Python-native UI, persistent Streamlit session ID, and in-process `AppTest` | UI calling database or validation functions directly: bypasses the backend action boundary | M4 |
 
-*Table 6: Combined technology decision table. Module 2's rows are summarised from its Table 5. The Module 1 and Module 4 rows are left for their owners, who know their own choices and reasons.*
+*Table 6: Combined technology decision table. Module 2's rows are summarised from its Table 5; Module 1 and Module 4 rows reflect the current implementation.*

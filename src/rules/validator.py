@@ -156,7 +156,7 @@ def check_duplicate(record, db_path=None):
 
 
 def check_coord_system(record, project):
-    """UNSUPPORTED_COORD_SYSTEM and COORD_SYSTEM_MISMATCH."""
+    """UNSUPPORTED_COORD_SYSTEM and project coordinate-system/UTM-zone consistency."""
     system = record.get("coord_system")
     if _is_blank(system):
         return []
@@ -168,6 +168,13 @@ def check_coord_system(record, project):
         return [_error("COORD_SYSTEM_MISMATCH", "coord_system",
                        f"Project {project['project_id']} uses {project['coord_system']}, "
                        f"but this record is in {system}")]
+    if system == "UTM" and project and project.get("utm_zone") is not None:
+        record_zone = _to_number(record.get("utm_zone"))
+        project_zone = _to_number(project["utm_zone"])
+        if record_zone is not None and project_zone is not None and record_zone != project_zone:
+            return [_error("COORD_SYSTEM_MISMATCH", "utm_zone",
+                           f"Project {project['project_id']} uses UTM zone {project_zone:g}, "
+                           f"but this record uses zone {record_zone:g}")]
     return []
 
 
