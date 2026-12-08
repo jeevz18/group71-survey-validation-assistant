@@ -5,6 +5,7 @@ Settings are recorded here for the report (reproducibility).
 
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -13,6 +14,8 @@ TEMPERATURE = 0.0
 MAX_OUTPUT_TOKENS = 512
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"   # change with GEMINI_MODEL in .env
 TIMEOUT_SECONDS = 20
+ATTEMPTS = 3              # tries per call before the bot reports FAILED
+RETRY_WAIT_SECONDS = 1.5
 
 
 class LLMError(Exception):
@@ -70,9 +73,14 @@ def complete_json(system_prompt: str, user_text: str) -> str:
         headers={"Content-Type": "application/json", "x-goog-api-key": key},
         method="POST",
     )
-    try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        return data["candidates"][0]["content"]["parts"][0]["text"]
-    except (urllib.error.URLError, TimeoutError, KeyError, IndexError, ValueError) as exc:
-        raise LLMError(f"LLM call failed: {type(exc).__name__}") from exc
+    last_exc = None
+    for attempt in range(ATTEMPTS):
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            return data["candidates"][0]["content"]["parts"][0]["text"]
+        except (urllib.error.URLError, TimeoutError, KeyError, IndexError, ValueError) as exc:
+            last_exc = exc          # transient errors (429, 503, timeout) get another try
+            if attempt < ATTEMPTS - 1:
+                time.sleep(RETRY_WAIT_SECONDS)
+    raise LLMError(f"LLM call failed: {type(last_exc).__name__}") from last_exc
