@@ -104,3 +104,36 @@ def test_a_corrected_record_can_be_submitted_after_a_rejection(
     fixed = submit({**flagged_record, "elevation": 905.2}, db_path=temp_db, now=test_now)
     assert fixed.label is Label.SUCCESS
     assert status_of("P-96") == "ACCEPTED"
+
+# --- Approving re-reads the stored point: bad data must never become ACCEPTED. ---
+
+@pytest.fixture()
+def store_pending(temp_db, flagged_record):
+    """Put a point straight into PENDING_APPROVAL, as if it predates the request_review check."""
+    def _store(**changes):
+        record = {**flagged_record, **changes}
+        assert db.save_point(record, "PENDING_APPROVAL", errors=[], db_path=temp_db)
+        return record["point_id"]
+    return _store
+
+
+def test_approve_refuses_a_stored_point_with_missing_data(store_pending, temp_db, status_of):
+    point_id = store_pending(project_id=None)
+    result = approve(point_id, db_path=temp_db)
+    assert result.label is Label.FAILED and "project_id" in result.message
+    assert "Nothing was changed" in result.message and status_of(point_id) == "PENDING_APPROVAL"
+
+
+@pytest.mark.parametrize("field", ["lat", "elevation"])
+def test_approve_refuses_a_stored_point_with_an_unreadable_value(store_pending, temp_db, status_of, field):
+    point_id = store_pending(**{field: "abc"})
+    result = approve(point_id, db_path=temp_db)
+    assert result.label is Label.FAILED and status_of(point_id) == "PENDING_APPROVAL"
+
+
+def test_a_reviewer_can_still_reject_or_hold_bad_data(store_pending, temp_db, status_of):
+    point_id = store_pending(project_id=None)
+    assert hold(point_id, db_path=temp_db).label is Label.SUCCESS
+    assert reject(point_id, db_path=temp_db).label is Label.SUCCESS
+    assert status_of(point_id) == "REJECTED"
+

@@ -80,3 +80,43 @@ def test_a_good_point_that_already_exists_is_told_it_is_a_duplicate(run, temp_db
 def test_database_outage_is_failed(tmp_path, test_now, flagged_record):
     result = request_review(flagged_record, db_path=str(tmp_path / "nope.db"), now=test_now)
     assert result.label is Label.FAILED and result.validation_status == "ERROR"
+
+# --- A reviewer judges plausibility. Missing or unreadable data must be fixed first. ---
+
+def _without(record, field):
+    return {key: value for key, value in record.items() if key != field}
+
+
+def test_a_record_with_missing_fields_is_not_sent_even_if_a_rule_also_fails(run, temp_db, flagged_record):
+    """No project_id plus an impossible elevation is FLAGGED, but it has no project to approve."""
+    result = run(_without(flagged_record, "project_id"))
+    assert result.label is Label.FAILED and result.validation_status == "FLAGGED"
+    assert "project_id" in result.message and "Nothing was saved" in result.message
+    assert db.get_point("P-96", db_path=temp_db) is None
+
+
+@pytest.mark.parametrize("field, value", [
+    ("lat", "abc"),             # not a number
+    ("lat", 95),                # not a possible latitude
+    ("elevation", "abc"),       # engine files this under ELEVATION_RANGE
+    ("elevation", "nan"),       # reads as a number, but not a real one
+    ("observed_at", "not a time"),  # not a timestamp
+])
+def test_unreadable_values_are_not_sent(run, temp_db, flagged_record, field, value):
+    result = run({**flagged_record, field: value})
+    assert result.label is Label.FAILED and "Nothing was saved" in result.message
+    assert db.get_point("P-96", db_path=temp_db) is None
+
+
+def test_numbers_typed_as_text_can_still_go_to_a_reviewer(run, temp_db, flagged_record):
+    """'12000' is readable (SQLite stores it as a number), so only unreadable text is refused."""
+    result = run({**flagged_record, "elevation": "12000", "lat": "13.045"})
+    assert result.label is Label.PENDING_APPROVAL
+
+
+def test_a_plausibility_flag_can_still_go_to_a_reviewer(run, temp_db, valid_record):
+    """Outside the site boundary is the reviewer's call, so the guard must not over-block."""
+    result = run({**valid_record, "point_id": "P-97", "point_type": "boundary", "lat": 13.20})
+    assert result.label is Label.PENDING_APPROVAL
+    assert db.get_point("P-97", db_path=temp_db)["status"] == "PENDING_APPROVAL"
+

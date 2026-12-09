@@ -164,3 +164,13 @@ def test_a_huge_input_is_cut_short_in_the_log(get, caplog):
     with caplog.at_level(logging.INFO, logger="survey.api"):
         get("/search", params={"text": "x" * 5000})
     assert len(caplog.messages[-1]) < 500
+
+def test_a_record_without_a_project_cannot_be_reviewed_or_approved(post, temp_db, valid_record):
+    """The reported chain: no project_id + elevation 99999 -> review -> approve -> ACCEPTED."""
+    record = {key: value for key, value in valid_record.items() if key != "project_id"}
+    record.update(point_id="P-310", elevation=99999)
+    review = post("/request-review", record=record).json()
+    assert review["label"] == "FAILED" and review["validation_status"] == "FLAGGED"
+    assert db.get_point("P-310", db_path=temp_db) is None
+    approval = post("/approve", point_id="P-310").json()
+    assert approval["label"] == "FAILED" and db.get_point("P-310", db_path=temp_db) is None
