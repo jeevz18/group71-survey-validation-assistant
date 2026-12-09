@@ -4,13 +4,13 @@
 **To:** Sai Kumar T S (coordinator and dialogue manager), Spoorthy N Kumar (chat UI and testing)
 **Reads on top of:** `docs/HANDOVER_M2.md` (data and rule engine). The first steps there (accounts, branches, pull requests) apply to everyone.
 
-The backend is finished and tested: **11 endpoints, 117 Module 3 tests, 147 in the whole repository, all passing.** It sits between the dialogue manager and the data and rule engine. This document says how to call it, what to expect back, and what each of you does next. The full contract with real example replies is `docs/API_FOR_M1.md`; the design is `docs/M3_DESIGN.md`; how to run it is `README_M3.md`.
+The backend is finished and tested: **11 endpoints, 146 Module 3 tests, 199 in the whole repository (without Module 4's Streamlit UI tests), all passing.** It sits between the dialogue manager and the data and rule engine. This document says how to call it, what to expect back, and what each of you does next. The full contract with real example replies is `docs/API_FOR_M1.md`; the design is `docs/M3_DESIGN.md`; how to run it is `README_M3.md`.
 
 | What is ready | Where | 
 | ----- | ----- | 
 | 11 endpoints, one reply shape, four honest labels | `src/api/` `src/tools/` | 
 | API contract with real replies for UC2, UC4 and UC5 | `docs/API_FOR_M1.md` | 
-| 117 tests, including forced failures and contract tests | `tests/m3/` | 
+| 146 tests, including forced failures and contract tests | `tests/m3/` | 
 | Startup that seeds the database if it is missing | `python -m src.api.main` | 
 | Outage switch for the failure-recovery test | `SURVEY_FORCE_DB_FAILURE=1` | 
 
@@ -28,7 +28,7 @@ python -m src.api.main --port 8000     # seeds data/survey.db first if it is mis
 
 ```
 curl localhost:8000/health              # {"label": null, "message": "Backend is up.", ...}
-pytest -q tests                        # 147 passed
+pytest -q tests                        # all pass
 
 ```
 
@@ -36,13 +36,13 @@ pytest -q tests                        # 147 passed
 
 **Good to know**
 
-* `requirements.txt` has `httpx2`, not `httpx`. Starlette's test client now asks for `httpx2`; please do not add `httpx` back.
+- `requirements.txt` has `httpx2`, not `httpx`. Starlette's test client now asks for `httpx2`; please do not add `httpx` back.
 
-* The server listens on `127.0.0.1:8000`. Change it with `--host` and `--port`.
+- The server listens on `127.0.0.1:8000`. Change it with `--host` and `--port`.
 
-* No CORS is configured. That is fine for Streamlit, which calls the backend from Python, not from the browser.
+- No CORS is configured. That is fine for Streamlit, which calls the backend from Python, not from the browser.
 
-* Never commit `data/survey.db` or `.env` (`.gitignore` already excludes both).
+- Never commit `data/survey.db` or `.env` (`.gitignore` already excludes both).
 
 ## The contract in one minute
 
@@ -100,9 +100,9 @@ I ran each one end to end on a fresh database. These are the real results.
 | `SUCCESS` | `"SUCCESS: record saved"` | 
 | `FAILED` | `"Nothing was saved"` plus the `message` | 
 
-4. **Ask before sending a flagged record to a reviewer.** Call `/request-review` only after the user agrees (UC5).
+4. **Ask before sending a flagged record to a reviewer.** Call `/request-review` only after the user agrees (UC5). If a required field is missing, a value is unreadable, or the project, type or coordinate system does not exist, it replies `FAILED` and saves nothing: keep the record and ask the user to correct it.
 
-5. **Take reasons from the backend, not the LLM.** Use `errors[*].message` and `GET /points/{id}/log`. The reason is stored fact.
+5. **Take reasons from the backend, not the LLM.** Use `errors[*].message` and `GET /points/{id}/log`. The reason is stored fact. For a point that is ACCEPTED now, the log answer starts "is ACCEPTED now. Earlier log:", so old failures read as history.
 
 6. **Surveyor is required.** Ask once and remember it for the session, or set a default such as `S-03`.
 
@@ -114,15 +114,15 @@ I ran each one end to end on a fresh database. These are the real results.
 
 As planned, you integrate the modules and merge `requirements.txt`. What you need:
 
-* **`requirements.txt` today** (my lines): `fastapi==0.165.1`, `httpx2==2.18.0`, `pytest==9.2.0`, `uvicorn==0.55.0`. Add your LLM library with its version, plus Spoorthy's Streamlit and whatever HTTP client she uses.
+- **`requirements.txt` today** (my lines): `fastapi==0.165.1`, `httpx2==2.18.0`, `pytest==9.2.0`, `uvicorn==0.55.0`. Add your LLM library with its version, plus Spoorthy's Streamlit and whatever HTTP client she uses.
 
-* **Backend start command:** `python -m src.api.main --port 8000`. It seeds the database if it is missing, so a fresh clone works with one command. Keep it as the backend's start command; if you add a single command that also starts the UI, build it on top of this one.
+- **Backend start command:** `python -m src.api.main --port 8000`. It seeds the database if it is missing, so a fresh clone works with one command. Keep it as the backend's start command; if you add a single command that also starts the UI, build it on top of this one.
 
-* **Environment variables** (read by `src/rules/config.py`): `SURVEY_DB_PATH` (use another database file) and `SURVEY_FORCE_DB_FAILURE=1` (simulate an outage). Your LLM key goes in `.env`, never committed, with a placeholder in `.env.example`.
+- **Environment variables** (read by `src/rules/config.py`): `SURVEY_DB_PATH` (use another database file) and `SURVEY_FORCE_DB_FAILURE=1` (simulate an outage). Your LLM key goes in `.env`, never committed, with a placeholder in `.env.example`.
 
-* **Reproducibility for the report:** the exact model name, settings (temperature, max tokens) and library versions go in the report and in `requirements.txt`.
+- **Reproducibility for the report:** the exact model name, settings (temperature, max tokens) and library versions go in the report and in `requirements.txt`.
 
-* **Before submitting:** run the five use cases above through the UI, run `pytest -q tests`, and check that the video shows the same startup command you wrote in the README.
+- **Before submitting:** run the five use cases above through the UI, run `pytest -q tests`, and check that the video shows the same startup command you wrote in the README.
 
 ## Spoorthy N Kumar: chat UI and testing
 
@@ -170,35 +170,27 @@ A flagged record is never saved by `/submit`. The fixture dates stay valid until
 
 ### What the UI must do with a reply
 
-* Show `"<label>: <message>"` when `label` is set, and just the `message` when it is `null`.
+- Show `"<label>: <message>"` when `label` is set, and just the `message` when it is `null`.
 
-* Never show "saved" unless `label == "SUCCESS"`.
+- Never show "saved" unless `label == "SUCCESS"`.
 
-* A `FAILED` reply can also come from a bad request (HTTP 422), an unknown URL (404 or 405) or a server error (500). All use the same shape, so one display path is enough.
+- A `FAILED` reply can also come from a bad request (HTTP 422), an unknown URL (404 or 405) or a server error (500). All use the same shape, so one display path is enough.
 
-* Use `GET /health` to check that the backend is up before the first message.
+- Use `GET /health` to check that the backend is up before the first message.
 
 ### Tests and evidence
 
-* Name your files `tests/test_e2e_*.py`, so `pytest` finds them and they stay separate from `tests/m3/` (my tests) and `tests/test_m2_rules.py`.
+- Name your files `tests/test_e2e_*.py`, so `pytest` finds them and they stay separate from `tests/m3/` (my tests) and `tests/test_m2_rules.py`.
 
-* A fast way to get logs for `evidence/`: `mkdir -p evidence`, then `python -m src.api.main --port 8000 2>&1 | tee evidence/server.log`. The log has one line per request, and failures are WARNING lines.
+- A fast way to get logs for `evidence/`: `mkdir -p evidence`, then `python -m src.api.main --port 8000 2>&1 | tee evidence/server.log`. The log has one line per request, and failures are WARNING lines.
 
-* Metrics that the backend can support: rule accuracy (planted cases correct out of 14), false-success rate (must be 0), clarification rate, and turns to completion.
+- Metrics that the backend can support: rule accuracy (planted cases correct out of 14), false-success rate (must be 0), clarification rate, and turns to completion.
 
 ## What the backend will not do (so nobody expects it)
 
-* No login or roles: anyone who can reach the server can call `/approve`, `/hold` and `/reject`.
+- It does not decide validity (Module 2 does) and it does not read free text (Module 1 does).
 
-* No endpoint lists the points waiting for review: the reviewer names the point ID.
-
-* `/health` does not check the database.
-
-* One record per request; no batch upload.
-
-* It does not decide validity (Module 2 does) and it does not read free text (Module 1 does).
-
-* The rule engine does not check the point ID format or text length (Jeevitha's area), so an odd ID is stored as given.
+- Its known limits, all planned for Phase 2, are listed in `README_M3.md`, section Limitations.
 
 ## Questions
 

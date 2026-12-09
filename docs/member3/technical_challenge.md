@@ -24,16 +24,17 @@ A naive version checks the record, saves it and prints "saved", and it is wrong 
 - `test_failed_write_is_failed_never_pending` (request review)
 - `test_failed_update_is_failed_never_success` (reviewer actions)
 - `test_failed_write_is_always_failed_never_success` (the label rule itself)
+- `test_save_failure_is_never_reported_as_success` (Module 1's dialogue test: the same check through the chat)
 - forced outage tests, using `SURVEY_FORCE_DB_FAILURE=1`, over HTTP as well.
 
-**4. Checking that the tests can actually fail.** A test that always passes proves nothing. So I broke the safeguard on purpose, making `label_for_write` always return success, and ran the suite. **3 tests failed**, exactly the ones above that cover submit, request review and the label rule. I restored the code and all 147 tests passed again. The reviewer actions did not fail, because `review.py` has its own check that stops before it ever reaches the label, so that path is protected twice.
+**4. Checking that the tests can actually fail.** A test that always passes proves nothing. So I broke the safeguard on purpose, making `label_for_write` always return success, and ran the suite. **4 tests failed**: the three above that cover submit, request review and the label rule, and Module 1's `test_save_failure_is_never_reported_as_success`, which checks the same rule through the chat. I restored the code and all 199 tests passed again. The reviewer actions did not fail, because `review.py` has its own check that stops before it ever reaches the label, so that path is protected twice.
 
 ## What I learned
 
 The same check caught a mistake in my own work. My first API contract test built its expected reply shape from the code it was testing, so it could never fail. Breaking the code on purpose showed it passing, and I rewrote it to use the shape the API documents. Proving a test can fail is as important as writing it.
 
-## Evidence to show (for the video or screenshots)
+## Evidence
 
-- `pytest -q tests` showing 147 passed.
-- The forced outage: start with `SURVEY_FORCE_DB_FAILURE=1`, send a record, and the reply is `FAILED: ... Nothing was saved.` Restart normally and a new record gives `SUCCESS`.
-- Optional, strongest: change `label_for_write` to always return the success label, run the tests, and show the 3 failures.
+- `pytest -q tests --ignore=tests/test_e2e_ui_integration.py`: 199 passed.
+- The forced outage: started with `SURVEY_FORCE_DB_FAILURE=1`, a submit replies `FAILED: P-91 could not be checked because the survey database is unavailable. Nothing was saved.` Restarted normally, a new record gives `SUCCESS`.
+- The deliberate break: with `label_for_write` changed to always return the success label, the same command reports 4 failed and 195 passed.

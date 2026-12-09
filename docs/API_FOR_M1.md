@@ -89,13 +89,18 @@ Turn 2: send `record` from turn 1 plus `"elevation": 912.4`.
 - `POST /reject` with `{"point_id": "P-96", "note": "elevation typo"}`:
   `label: "SUCCESS"`, `message: "P-96 status changed to REJECTED."`
 
+- `POST /request-review` and `POST /approve` reply `FAILED` (nothing saved or changed) when a required field is missing, a value cannot be read as a number or timestamp, the coordinates are impossible, or the project, point type or coordinate system does not exist. The `message` names the reason, for example `"P-96 cannot be sent for review: required details are missing (project_id). Please correct it first. Nothing was saved."` Keep the record and ask the user to correct it. Plausibility flags such as elevation 12000 are not refused.
+
+- `POST /approve` without a `note` is accepted. The audit log records "no reason given" with the flags it accepted.
+
 ## Example: UC4 (lookups)
 
 - `GET /search?text=P71` -> `message: "Found P-71."`, `data: [ {point...} ]`. If several match, ask "Did you mean ...?".
 - `GET /points/P-81/log` -> `data[0].rule: "OUTSIDE_SITE"`. Use this text; do not let the LLM invent a reason.
+- For a point that is now ACCEPTED (corrected and resubmitted, or approved by a reviewer), the message reads `"P-96 is ACCEPTED now. Earlier log: ..."`, so old failures are not shown as current problems. `data` still holds the full log.
 
 ## Known limits
 
 - No login on reviewer actions (`/approve`, `/hold`, `/reject`).
 - No endpoint that lists pending reviews: the reviewer names the `point_id`.
-- `/health` is liveness only.
+- Further limits, all planned for Phase 2, are in `README_M3.md`, section Limitations.

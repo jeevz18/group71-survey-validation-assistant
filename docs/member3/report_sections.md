@@ -1,6 +1,6 @@
 # Report sections: Dayashri D (2025AA05351), Member 3, backend API and action layer
 
-Copy these sections into the shared report. Replace each **[square bracket]** with your screenshot or value. Figures 1 to 4 and Tables 2 to 7 are in `docs/M3_DESIGN.md`; export each Mermaid figure as an image (https://mermaid.live) for the PDF.
+Figures 1 to 4 and Tables 1 to 6 are in `docs/M3_DESIGN.md`.
 
 ---
 
@@ -8,9 +8,7 @@ Copy these sections into the shared report. Replace each **[square bracket]** wi
 
 Module 3 sits between the chatbot and the database. The user's text goes through the chat UI (Module 4) to the dialogue manager (Module 1), which extracts a record with the LLM. The dialogue manager calls the backend over HTTP. The backend runs one action per request, calls Module 2 (rule engine and database helpers) inside the same Python process, and answers with one reply shape. The reply returns along the same path.
 
-Insert these from `docs/M3_DESIGN.md`:
-
-| Figure | Shows | Section of the report |
+| Figure (in `docs/M3_DESIGN.md`) | Shows | Used as |
 |---|---|---|
 | Figure 1 | System architecture: all four modules, the LLM API and the SQLite file | architecture diagram |
 | Figure 2 | Module 3 components: the HTTP layer, the actions that can write and the ones that never write, the shared files, Module 2 | component diagram |
@@ -19,7 +17,7 @@ Insert these from `docs/M3_DESIGN.md`:
 
 The Streamlit `ChatService` calls Module 1's `handle_message` once per turn. The dialogue manager calls the shared API client for Module 3 actions; only the backend reaches Module 2 for validation and persistence.
 
-## 2. Design choices and technology decision table (add to the combined table)
+## 2. Design choices and technology decision table
 
 | Need | Choice | Why | Alternative considered |
 |---|---|---|---|
@@ -30,6 +28,7 @@ The Streamlit `ChatService` calls Module 1's `handle_message` once per turn. The
 | API style | One endpoint per action | each action is tested, logged and explained on its own; the LLM only chooses which to call | a single `/chat` endpoint: hides the logic, hard to test |
 | Dry run | Separate `/simulate` endpoint | the caller says per request that nothing is saved | a server-wide dry-run switch: could leave the server silently not saving real data |
 | Labels | `Label` enum plus `label_for_write` | one place guarantees SUCCESS follows a confirmed write | label strings in each action: easy to mark a failed save as success |
+| Reviewer scope | A named list of blocking rules (`BLOCKING_RULES`); plausibility flags stay reviewable | a reviewer can judge an unusual value, but not data that is missing, unreadable or names something that does not exist | letting a reviewer approve anything: such data would end up ACCEPTED |
 | Failure demo | `SURVEY_FORCE_DB_FAILURE=1` (from Module 2) | the outage can be shown live and recovered by restarting | only mocking in tests: nothing to show in the video |
 | Logging | Python `logging`, one line per request | no extra library; enough to trace a request | a structured logging stack: too heavy for Phase I |
 | Testing | pytest with FastAPI's test client | endpoints tested in-process, with a temporary database per test | live `curl` only: not repeatable |
@@ -41,66 +40,81 @@ The Streamlit `ChatService` calls Module 1's `handle_message` once per turn. The
 
 | Check | Result | How measured |
 |---|---|---|
-| Module 3 tests | **117 / 117 passed** | `pytest -v tests/m3` |
-| Whole repository tests | **147 / 147 passed** (Module 2 has 30) | `pytest -q tests` |
+| Module 3 tests | **146 / 146 passed** | `pytest -v tests/m3` |
+| Whole repository tests | **199 / 199 passed** (Module 2 has 31), excluding Module 4's Streamlit UI tests, which need Streamlit installed | `pytest -q tests --ignore=tests/test_e2e_ui_integration.py` |
 | Endpoints | **11**, all replying in one shape, errors included | `tests/m3/test_m3_contract.py` |
-| False success (a failed write reported as saved) | **0 cases**; removing the safeguard on purpose makes 3 tests fail | forced-failure tests and a deliberate break |
+| False success (a failed write reported as saved) | **0 cases**; removing the safeguard on purpose makes 4 tests fail | forced-failure tests and a deliberate break |
+| Bad data reaching ACCEPTED through a reviewer | **0 cases**: a missing project, an unreadable number and an unknown project are refused with FAILED; a readable flagged record still goes through | `tests/m3/test_m3_request_review.py`, `tests/m3/test_m3_review.py` and a live run |
 | Failure recovery | outage gives FAILED and nothing saved; restart gives SUCCESS | `SURVEY_FORCE_DB_FAILURE=1`, tests and a live run |
-| Response time | [measure on Prayogshala, or leave this row out] | |
+| Response time | `/validate` median 3.5 ms, 95th percentile 5.8 ms; `/submit` median 4.0 ms, 95th percentile 7.5 ms | 300 requests each over localhost, SQLite, macOS development machine |
 
 ## 4. Code implementation (Module 3)
 
 **Owner:** Dayashri D (2025AA05351)
-**Files:** `src/api/app.py`, `src/api/main.py`, `src/tools/validate.py`, `submit.py`, `simulate.py`, `request_review.py`, `review.py`, `lookup.py`, `labels.py`, `result.py`, `ids.py`, `tests/m3/`, `docs/API_FOR_M1.md`, `docs/M3_DESIGN.md`, `README_M3.md`, `requirements.txt` (backend libraries)
+**Files:** `src/api/app.py`, `src/api/main.py`, `src/tools/validate.py`, `submit.py`, `simulate.py`, `request_review.py`, `review.py`, `reviewable.py`, `lookup.py`, `labels.py`, `result.py`, `ids.py`, `tests/m3/`, `docs/API_FOR_M1.md`, `docs/M3_DESIGN.md`, `README_M3.md`, `requirements.txt` (backend libraries)
 
-**What it does.** Eleven endpoints turn the chatbot's requests into actions: validate, submit, simulate, request review, approve, hold, reject, and three read-only lookups, plus a health check. Submit saves only a record that passed every rule. A flagged record can be sent to a reviewer as PENDING APPROVAL, and a reviewer can approve, hold or reject it.
+**What it does.** Eleven endpoints turn the chatbot's requests into actions: validate, submit, simulate, request review, approve, hold, reject, three read-only lookups, and a health check. Submit saves only a record that passed every rule. A flagged record can be sent to a reviewer as PENDING APPROVAL, and a reviewer can approve, hold or reject it.
+
+**Reviewer checks.** A reviewer judges unusual but readable values, such as an elevation of 12000 m or a point outside the site. A record with a required field missing, a value that cannot be read as a number or timestamp, impossible coordinates, or a project, point type or coordinate system that does not exist is refused with FAILED, because there is nothing a reviewer could judge. Approving re-reads the stored point and applies the same check, so older rows are covered too. Reject and hold still work on such records. An approval with no reviewer note is logged as "no reason given" together with the flags it accepted. Once a point is ACCEPTED, the "why was it flagged?" answer presents its earlier errors as history.
 
 **One reply shape.** Every reply, errors included, has the fields `label`, `message`, `point_id`, `validation_status`, `errors`, `missing_fields`, `record` and `data`. A bad request, an unknown URL, a database outage and an unexpected crash all come back as FAILED in this same shape. The dialogue manager keeps `record` as the conversation state.
 
 **Logging.** Every request writes one line: endpoint, input (cut to 300 characters), validation status and label. FAILED results and rejected requests are logged as warnings, and unexpected errors as errors with a traceback.
 
-**Screenshots (BITS Prayogshala):**
-[Screenshot 1: `python -m src.api.main --port 8000` starting, and `curl localhost:8000/health`]
-[Screenshot 2: P-90 without an elevation, reply `NEEDS_INFO`, asks for `elevation`]
-[Screenshot 3: P-90 with elevation 912.4, reply `SUCCESS: ... was saved.`]
-[Screenshot 4: restart with `SURVEY_FORCE_DB_FAILURE=1`, reply `FAILED ... Nothing was saved.`]
-[Screenshot 5: `pytest -q tests`, 147 passed]
-[Screenshot 6 (optional): the server log lines with a WARNING for the failure]
+**Evidence from the running backend** (fresh database; the P-90 example from the Team Guide):
 
-**Reproducibility:** Python 3.14.6, fastapi 0.165.1, uvicorn 0.55.0, httpx 2.18.0, pytest 9.2.0 (all pinned in `requirements.txt`), SQLite from the Python standard library. Commands are in `README_M3.md`. [Add the Python version used on Prayogshala.]
+```
+GET  /health                          -> label null,      "Backend is up."
+POST /submit  P-90, no elevation      -> label null,      "P-90 is missing: elevation."   missing_fields ["elevation"]
+POST /submit  P-90, elevation 912.4   -> label SUCCESS,   "P-90 passed all checks and was saved."
+
+SURVEY_FORCE_DB_FAILURE=1 (simulated outage)
+POST /submit  P-91                    -> label FAILED,    "P-91 could not be checked because the survey database is unavailable. Nothing was saved."
+```
+
+Reviewer checks, same code:
+
+```
+POST /request-review  no project_id        -> FAILED   "P-601 cannot be sent for review: required details are missing (project_id). Please correct it first. Nothing was saved."
+POST /request-review  lat "abc"            -> FAILED   "P-602 cannot be sent for review: lat must be a number. Please correct it first. Nothing was saved."
+POST /request-review  project PRJ-99       -> FAILED   "P-702 cannot be sent for review: Project 'PRJ-99' does not exist. Please correct it first. Nothing was saved."
+POST /request-review  elevation 12000      -> PENDING APPROVAL   "P-603 was sent to a reviewer for approval."
+POST /approve         P-603                -> SUCCESS            "P-603 status changed to ACCEPTED."
+```
+
+**Reproducibility:** Python 3.14.6 on macOS 26.7.1, fastapi 0.165.1, uvicorn 0.55.0, httpx2 2.18.0, pytest 9.2.0 (all pinned in `requirements.txt`), SQLite from the Python standard library. Commands are in `README_M3.md`.
 
 **Technical challenge and solution.**
 *Challenge:* the bot must never say an action succeeded when it did not. A write can fail even when the record is valid: the database refuses it, is down, or the code crashes mid-action, or a reviewer update fails.
-*Solution:* one function, `label_for_write(saved)`, is the only source of SUCCESS, and it checks the write result. Every action validates, writes, then labels from the write. Tests force each write to fail and check for FAILED. To confirm those tests really work, the safeguard was removed on purpose and 3 tests failed; restoring it brought all 147 back to passing. Full write-up: `docs/member3/technical_challenge.md`.
+*Solution:* one function, `label_for_write(saved)`, is the only source of SUCCESS, and it checks the write result. Every action validates, writes, then labels from the write. Tests force each write to fail and check for FAILED. To confirm those tests really work, the safeguard was removed on purpose and 4 tests failed (three in Module 3, and Module 1's dialogue test that checks the chat end to end); restoring it brought all 199 back to passing. Full write-up: `docs/member3/technical_challenge.md`.
 
-## 5. Limitations (backend and actions; Spoorthy N Kumar merges these)
+## 5. Limitations
 
-- No login or roles: anyone who can reach the server can call `/approve`, `/hold` and `/reject`. The reviewer's note is kept in the audit log, but not who wrote it.
-- No endpoint lists the points waiting for review; the reviewer names the point ID.
-- `/health` only says the server is running; it does not check the database.
-- One record per request; there is no batch upload.
-- Not tested under many simultaneous requests. SQLite allows one writer at a time.
-- Logs go to the console only; there is no log file or rotation.
-- The rule engine (Module 2) does not check the point ID format or text length, so an odd ID is stored as given. Queries are parameterised, so the database is not affected.
+All of these are planned for Phase 2.
+
+- **Simultaneous reviewer decisions.** Two reviewers deciding one point at the same moment can both get SUCCESS, and the later decision overwrites the earlier. *Phase 2:* check the status in the same write.
+- **Server clock.** Times are compared with the machine's own clock, so the backend must run on a machine set to India time. *Phase 2:* one configured time zone.
+- **Input checks.** IDs are not format-checked (`p90` is stored apart from `P-90`), and some rejections use loose wording (`UTM 44N` is flagged as an unsupported system, `lat = "abc"` as out of range). *Phase 2:* enforce the ID pattern and add clearer messages.
+- **Check-only requests from the chat.** `/simulate` works over the API, but the chat saves "just check, do not save" as a normal record. *Phase 2:* a check-only intent that calls `/simulate`.
 
 ## 6. Data-safety statement
 
 Module 3 stores nothing of its own: it reads and writes only the synthetic SQLite database from Module 2. All point IDs, coordinates, elevations, surveyor codes and instrument codes in the examples, tests and logs are synthetic test data. The request log holds only these synthetic records, cut to 300 characters. Module 3 uses no keys, passwords or personal data, and the generated database file is not committed.
 
-## 7. Your row for the contribution matrix (send it to Sai Kumar T S, who compiles the matrix as coordinator)
+## 7. Contribution matrix row
 
-| Member | Reg. no. | Technical contribution | Video timestamp | Demonstrated component | Repository evidence |
-|---|---|---|---|---|---|
-| 3: Dayashri D | 2025AA05351 | Backend API and action layer: 11 FastAPI endpoints, 4 status labels, one reply shape, request logging, error handling, startup that seeds the database, 117 tests, API contract, design and README documents | [mm:ss–mm:ss] | API calls with status labels, the P-90 two-step, a database outage handled without a crash, tests passing | `src/api/*`, `src/tools/*`, `tests/m3/*`, `docs/API_FOR_M1.md`, `docs/M3_DESIGN.md`, `README_M3.md`; commits [IDs from the BITS repository: `git log --oneline --author="<your name>"`] |
+| Member | Reg. no. | Technical contribution | Demonstrated component | Repository evidence |
+|---|---|---|---|---|
+| 3: Dayashri D | 2025AA05351 | Backend API and action layer: 11 FastAPI endpoints, 4 status labels, one reply shape, request logging, error handling, reviewer checks, startup that seeds the database, 146 tests, API contract, design and README documents | API calls with status labels, the P-90 two-step, a database outage handled without a crash, tests passing | `src/api/*`, `src/tools/*`, `tests/m3/*`, `docs/API_FOR_M1.md`, `docs/M3_DESIGN.md`, `README_M3.md`; commits: https://github.com/jeevz18/group71-survey-validation-assistant/commits?author=2025aa05351-source |
 
-## 8. AI-assistance disclosure (your own line; send it to Sai Kumar T S, who collects everyone's as coordinator)
+## 8. AI-assistance disclosure
 
-[Write honestly, and change this to match what you really did. Example: "An AI coding assistant (Code Puppy) was used to help write, test and document the Module 3 code (`src/api`, `src/tools`, `tests/m3`) and its design and README documents. Dayashri D reviewed, ran and tested all of it and can explain every function."]
+An AI coding assistant (Code Puppy) was used to help write, test and document the Module 3 code (`src/api`, `src/tools`, `tests/m3`), its design, README and handover documents, and the later fixes to the reviewer checks, where each failing test was written first. Dayashri D reviewed, ran and tested the changes.
 
-## 9. Your row for the individual contribution declaration (Sai Kumar T S prints it in the report; you sign it)
+## 9. Individual contribution declaration row
 
 The declaration reads: "We declare that the identified contributions are accurate, code and evaluation evidence are authentic, AI assistance is disclosed, and every member can explain and reproduce their own work."
 
 | Member | Registration No. | Owned source files / tasks | Commit IDs / evidence | Signature / date |
 |---|---|---|---|---|
-| 3 | 2025AA05351 | `src/api/`, `src/tools/`, `tests/m3/`, backend documents (see section 4) | [IDs from the BITS repository] | [sign and date yourself] |
+| 3 | 2025AA05351 | `src/api/`, `src/tools/`, `tests/m3/`, backend documents (see section 4) | https://github.com/jeevz18/group71-survey-validation-assistant/commits?author=2025aa05351-source | signed on the printed declaration |
