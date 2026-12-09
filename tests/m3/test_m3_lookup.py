@@ -9,6 +9,9 @@ import pytest
 from src.data import db
 from src.tools.labels import Label
 from src.tools.lookup import get_point, point_log, search_points
+from src.tools.request_review import request_review
+from src.tools.review import approve, reject
+from src.tools.submit import submit
 
 
 def test_get_point_shows_the_saved_record(temp_db):
@@ -75,3 +78,39 @@ def test_lookups_never_write(temp_db, pending_point):
     search_points("P96", db_path=temp_db)
     point_log("P-96", db_path=temp_db)
     assert before == (db.list_points(db_path=temp_db), db.get_validation_log("P-96", db_path=temp_db))
+
+# --- The log is history: once a point is ACCEPTED it must not read like a current problem. ---
+
+@pytest.fixture()
+def corrected_point(temp_db, test_now, flagged_record):
+    """P-96 sent for review, rejected, then corrected and saved (the reported case)."""
+    request_review(flagged_record, db_path=temp_db, now=test_now)
+    reject("P-96", note="elevation reading is invalid.", db_path=temp_db)  # typed in chat, so it ends in a full stop
+    corrected = {**flagged_record, "elevation": 905.2}
+    assert submit(corrected, db_path=temp_db, now=test_now).label is Label.SUCCESS
+    return "P-96"
+
+
+def test_a_corrected_point_says_it_is_accepted_and_the_old_errors_are_history(corrected_point, temp_db):
+    message = point_log(corrected_point, db_path=temp_db).message
+    assert message.startswith("P-96 is ACCEPTED now. Earlier log:")
+    assert "Elevation 12000" in message  # the history is still told, labelled as history
+    assert ".." not in message  # the audit note already ends with a full stop
+
+
+def test_the_full_log_stays_in_the_data_for_audit(corrected_point, temp_db):
+    rules = [row["rule"] for row in point_log(corrected_point, db_path=temp_db).data]
+    assert rules == ["ELEVATION_RANGE", "STATUS_CHANGE"]
+
+
+def test_a_point_a_reviewer_approved_also_reads_as_history(pending_point, temp_db):
+    approve(pending_point, note="field checked", db_path=temp_db)
+    message = point_log(pending_point, db_path=temp_db).message
+    assert message.startswith("P-96 is ACCEPTED now.") and "field checked" in message
+
+
+def test_a_rejected_point_keeps_the_plain_wording(pending_point, temp_db):
+    """Still not accepted, so the logged reasons are the current ones."""
+    reject(pending_point, note="elevation reading is invalid.", db_path=temp_db)
+    message = point_log(pending_point, db_path=temp_db).message
+    assert message.startswith("P-96 log:") and ".." not in message 

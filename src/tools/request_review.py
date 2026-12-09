@@ -4,6 +4,7 @@ from src.data import db
 from src.rules import config
 
 from .labels import Label, label_for_write
+from .reviewable import blocking_reason
 from .validate import validate
 
 DUPLICATE_RULE = "DUPLICATE_ID"  # rule name from Member 2's engine
@@ -23,7 +24,8 @@ def request_review(record, db_path=None, now=None):
     untouched and nothing is saved: NEEDS_INFO and ERROR have nothing to
     review yet, and an ACCEPTED record should go through submit() instead.
     A point that already exists (DUPLICATE_ID) is FAILED with the engine's
-    reason, and no write is attempted.
+    reason, and no write is attempted. So is a record with missing or
+    unreadable data: a reviewer can only judge what can be read.
     """
     result = validate(record, db_path=db_path, now=now)
     if result.validation_status == config.STATUS_ACCEPTED:
@@ -40,6 +42,14 @@ def request_review(record, db_path=None, now=None):
         result.message = f"{result.point_id} cannot be sent for review: {reason}. Nothing was saved."
         return result
 
+    # A reviewer judges plausibility: missing or unreadable data has to be fixed first.
+    reason = blocking_reason(result)
+    if reason:
+        result.label = Label.FAILED
+        name = result.point_id or "This record"
+        result.message = f"{name} cannot be sent for review: {reason}. Please correct it first. Nothing was saved."
+        return result
+    
     # Save as PENDING_APPROVAL together with the rule errors, so the reviewer sees why it was flagged.
     saved = db.save_point(result.record, config.STATUS_PENDING_APPROVAL,
                           errors=result.errors, db_path=db_path)
