@@ -117,9 +117,22 @@ def _record_turn(state, fields: dict, api: ApiClient) -> dict:
     return _out(format_reply(result), label or replies.INFO, dict(state.record))
 
 
+def _describe_point(row: dict) -> str:
+    """One readable line of the main details of a saved point."""
+    keys = ["point_type", "coord_system", "project_id", "elevation", "observed_at", "status"]
+    parts = [f"{k.replace('_', ' ')}: {row[k]}" for k in keys if row.get(k) not in (None, "")]
+    return "; ".join(parts)
+
+
 def _lookup(state, query: str, api: ApiClient) -> dict:
     result = api.search(query)
-    return _out(format_reply(result), result.get("label") or replies.INFO, dict(state.record))
+    reply = format_reply(result)
+    rows = result.get("data") if isinstance(result.get("data"), list) else []
+    if len(rows) == 1 and isinstance(rows[0], dict):
+        details = _describe_point(rows[0])
+        if details:
+            reply = f"{reply} {details}."
+    return _out(reply, result.get("label") or replies.INFO, dict(state.record))
 
 
 def _why(state, point_ref: str | None, api: ApiClient) -> dict:
