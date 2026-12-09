@@ -120,3 +120,13 @@ def test_a_plausibility_flag_can_still_go_to_a_reviewer(run, temp_db, valid_reco
     assert result.label is Label.PENDING_APPROVAL
     assert db.get_point("P-97", db_path=temp_db)["status"] == "PENDING_APPROVAL"
 
+@pytest.mark.parametrize("field, value", [
+    ("project_id", "PRJ-99"),       # no such project
+    ("point_type", "pillar"),       # not a known point type
+    ("coord_system", "NAD83"),      # not a supported system
+])
+def test_a_record_that_points_at_something_unknown_is_not_sent(run, temp_db, flagged_record, field, value):
+    """A reviewer cannot approve a project, type or system the database does not know."""
+    result = run({**flagged_record, field: value})
+    assert result.label is Label.FAILED and "Nothing was saved" in result.message
+    assert db.get_point("P-96", db_path=temp_db) is None

@@ -1,14 +1,16 @@
 """Module 3 - what a reviewer can take on.
 
 A reviewer judges unusual but readable values (outside the site, odd
-elevation). Missing or unreadable data cannot be judged: fix it first.
+elevation). Missing or unreadable data, or a project, point type or
+coordinate system that does not exist, cannot be judged: fix it first.
 """
 
 import math
 
 NUMBER_FIELDS = ("lat", "lon", "easting", "northing", "utm_zone", "elevation")
-# A failure here means the value cannot be read or stored, so it cannot be waived.
-UNREADABLE_RULES = ("INVALID_COORDINATES", "INVALID_TIMESTAMP")
+# A failure here means the value cannot be read, or names something that does not exist.
+BLOCKING_RULES = ("INVALID_COORDINATES", "INVALID_TIMESTAMP",
+                  "UNKNOWN_PROJECT", "UNKNOWN_POINT_TYPE", "UNSUPPORTED_COORD_SYSTEM")
 
 
 def _is_number(value):
@@ -34,5 +36,5 @@ def blocking_reason(result):
     bad = _not_numbers(result.record or {})
     if bad:
         return f"{', '.join(bad)} must be a number"
-    unreadable = [err["message"] for err in result.errors if err["rule"] in UNREADABLE_RULES]
-    return "; ".join(unreadable) or None
+    blocking = [err["message"] for err in result.errors if err["rule"] in BLOCKING_RULES]
+    return "; ".join(blocking) or None

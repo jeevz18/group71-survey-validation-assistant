@@ -23,6 +23,13 @@ def _unapprovable_reason(point, db_path):
         return "the survey database could not be read"
     return blocking_reason(result)  # DUPLICATE_ID is ignored: the point is its own twin
 
+def _accepted_flags(point_id, db_path):
+    """Rules logged when the point was sent for review: what an approval accepts."""
+    try:
+        log = db.get_validation_log(point_id, db_path=db_path)
+    except db.DatabaseUnavailable:
+        return []  # update_status reports the outage
+    return sorted({row["rule"] for row in log if row["status"] == config.STATUS_PENDING_APPROVAL})
 
 def _decide(point_id, new_status, note, db_path):
     """Move a reviewable point to new_status. SUCCESS only if the update is confirmed."""
@@ -45,6 +52,9 @@ def _decide(point_id, new_status, note, db_path):
         reason = _unapprovable_reason(point, db_path)
         if reason:
             return _failed(point_id, f"{point_id} cannot be approved: {reason}.")
+        if not (note or "").strip():  # no reason given: the audit log still says what was accepted
+                flags = ", ".join(_accepted_flags(point_id, db_path))
+                note = "no reason given" + (f"; accepted flags: {flags}" if flags else "")
 
     # update_status never raises; it returns False on failure
     changed = db.update_status(point_id, new_status, note=note, db_path=db_path)

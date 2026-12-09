@@ -3,6 +3,7 @@
 from functools import wraps
 
 from src.data import db
+from src.rules import config
 
 from .ids import clean_point_id
 from .labels import Label
@@ -66,11 +67,16 @@ def search_points(text, db_path=None):
 def point_log(point_id, db_path=None):
     """Why was this point flagged? Answers from the validation log."""
     point_id = clean_point_id(point_id)
-    if db.get_point(point_id, db_path=db_path) is None:
+    point = db.get_point(point_id, db_path=db_path)
+    if point is None:
         return ActionResult(None, f"{point_id} was not found.", point_id=point_id)
     # Answer from the validation log, never from the LLM: the reason is stored fact.
     log = db.get_validation_log(point_id, db_path=db_path)
     if not log:
         return ActionResult(None, f"No problems were logged for {point_id}.", point_id=point_id, data=[])
-    reasons = "; ".join(entry["message"] for entry in log)
+    reasons = "; ".join(entry["message"] for entry in log).rstrip(".")  # a reviewer's note may end in one
+    if point["status"] == config.STATUS_ACCEPTED:
+        # Accepted now: the logged failures are history (corrected, or waived by a reviewer).
+        return ActionResult(None, f"{point_id} is {point['status']} now. Earlier log: {reasons}.",
+                            point_id=point_id, data=log)
     return ActionResult(None, f"{point_id} log: {reasons}.", point_id=point_id, data=log)

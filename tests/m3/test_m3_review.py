@@ -137,3 +137,47 @@ def test_a_reviewer_can_still_reject_or_hold_bad_data(store_pending, temp_db, st
     assert reject(point_id, db_path=temp_db).label is Label.SUCCESS
     assert status_of(point_id) == "REJECTED"
 
+@pytest.mark.parametrize("field, value", [
+    ("project_id", "PRJ-99"),
+    ("point_type", "pillar"),
+    ("coord_system", "NAD83"),
+])
+def test_approve_refuses_a_stored_point_that_points_at_something_unknown(store_pending, temp_db, status_of, field, value):
+    point_id = store_pending(**{field: value})
+    result = approve(point_id, db_path=temp_db)
+    assert result.label is Label.FAILED and "Nothing was changed" in result.message
+    assert status_of(point_id) == "PENDING_APPROVAL"
+
+
+# --- An approval with no reason still says which flags it accepted. ---
+
+def _status_changes(temp_db):
+    log = db.get_validation_log("P-96", db_path=temp_db)
+    return [row["message"] for row in log if row["rule"] == "STATUS_CHANGE"]
+
+
+@pytest.mark.parametrize("note", [None, "", "   "])
+def test_approving_without_a_note_records_the_flags_it_accepted(pending_point, temp_db, note):
+    approve(pending_point, note=note, db_path=temp_db)
+    (message,) = _status_changes(temp_db)
+    assert "no reason given" in message and "ELEVATION_RANGE" in message
+
+
+def test_a_reviewers_own_reason_is_kept_as_written(pending_point, temp_db):
+    approve(pending_point, note="reading confirmed on site", db_path=temp_db)
+    (message,) = _status_changes(temp_db)
+    assert message.endswith("reading confirmed on site") and "no reason given" not in message
+
+
+def test_hold_and_reject_without_a_note_are_left_alone(pending_point, temp_db):
+    hold(pending_point, db_path=temp_db)
+    assert _status_changes(temp_db) == ["Status changed from PENDING_APPROVAL to ON_HOLD"]
+
+
+def test_a_log_read_failure_does_not_stop_the_approval(pending_point, temp_db, status_of, monkeypatch):
+    def outage(*args, **kwargs):
+        raise db.DatabaseUnavailable()
+    monkeypatch.setattr(db, "get_validation_log", outage)
+    result = approve(pending_point, db_path=temp_db)
+    assert result.label is Label.SUCCESS and status_of("P-96") == "ACCEPTED"   
+
