@@ -73,7 +73,7 @@ docs/
 - **One endpoint per action:** each action is tested, logged and explained on its own; the LLM only chooses which one to call.
 - **Dry run is its own endpoint (`/simulate`):** a hidden server-wide switch could leave the server silently not saving real data.
 - **The backend never judges validity:** the rule engine (Module 2) decides, the actions only act on its result.
-- **A reviewer only judges readable values:** a record with missing or unreadable data, or an unknown project, point type or coordinate system, is refused with `FAILED` before it can be sent for review or approved. Plausibility flags (for example an elevation of 12000 m) stay reviewable.
+- **A reviewer only judges readable values:** a flagged record that also has missing or unreadable data, or an unknown project, point type or coordinate system, is refused with `FAILED` before it can be sent for review or approved. Plausibility flags (for example an elevation of 12000 m) stay reviewable.
 - **Every request is logged:** one line with the endpoint, input (cut to 300 characters), status and label. Failures are logged as warnings.
 
 ## Limitations

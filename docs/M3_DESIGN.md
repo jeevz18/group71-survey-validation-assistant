@@ -4,7 +4,7 @@
 **Depends on:** Module 2 (data and rule engine, Jeevitha A). **Used by:** Module 1 (dialogue manager, Sai Kumar T S) and Module 4 (chat UI and tests, Spoorthy N Kumar).
 **Scope:** `src/api/` and `src/tools/`. Contract with examples: `docs/API_FOR_M1.md`. All data is synthetic test data.
 
-Diagrams are Mermaid: they render on GitHub and in VS Code's Markdown preview. To put one in the PDF report, paste it into https://mermaid.live and export an image.
+Diagrams are Mermaid: they render on GitHub and in VS Code's Markdown preview.
 
 Figure and table numbers restart in this document. The coordinator renumbers them when the sections are merged into the report.
 
@@ -154,14 +154,15 @@ flowchart TB
 | `src/tools/validate.py` | check a record with the rule engine; writes nothing | `validate` |
 | `src/tools/submit.py` | validate, then save only if every rule passed | `submit` |
 | `src/tools/simulate.py` | dry run of submit; labelled `SIMULATED`; never writes | `simulate` |
-| `src/tools/request_review.py` | save a FLAGGED record as PENDING_APPROVAL; refuse duplicates with the reason | `request_review` |
-| `src/tools/review.py` | reviewer decisions on points waiting for review | `approve`, `hold`, `reject` |
-| `src/tools/lookup.py` | read-only: find, show and explain points; outage becomes FAILED | `get_point`, `search_points`, `point_log` |
+| `src/tools/request_review.py` | save a FLAGGED record as PENDING_APPROVAL; refuse duplicates, missing or unreadable data, and an unknown project, type or system, with the reason | `request_review` |
+| `src/tools/review.py` | reviewer decisions on points waiting for review; approving re-checks the stored point first, and with no reviewer note the audit log records "no reason given" and the flags accepted | `approve`, `hold`, `reject` |
+| `src/tools/lookup.py` | read-only: find, show and explain points (an ACCEPTED point's log reads as history); outage becomes FAILED | `get_point`, `search_points`, `point_log` |
 | `src/tools/labels.py` | the four labels and the no-false-success rule | `Label`, `label_for_write` |
 | `src/tools/result.py` | the one reply shape | `ActionResult` |
 | `src/tools/ids.py` | point ID cleanup shared by the actions | `clean_point_id` |
+| `src/tools/reviewable.py` | what a reviewer can take on: missing or unreadable data, or an unknown project, type or system, must be fixed first | `blocking_reason` |
 
-*Table 2: Module 3 components and their responsibilities. About 550 lines in total, in files of 12 to 142 lines.*
+*Table 2: Module 3 components and their responsibilities. About 600 lines in total, in files of 11 to 138 lines.*
 
 ## 5. User-to-response pipeline
 
@@ -278,9 +279,11 @@ flowchart TD
 | FLAGGED | `/submit`, `/validate` | none (bot explains) | no |
 | FLAGGED, user agrees, write confirmed | `/request-review` | `PENDING APPROVAL` | yes |
 | FLAGGED but the point already exists | `/request-review` | `FAILED`, with the reason | no |
+| FLAGGED, but a required field is missing, a value is unreadable, or the project, type or system does not exist | `/request-review` | `FAILED`, with the reason | no |
 | ERROR (database unavailable) | any | `FAILED` | no |
 | Reviewer decision, update confirmed | `/approve`, `/hold`, `/reject` | `SUCCESS` | status changed |
 | Reviewer decision on an unknown or already-decided point | `/approve`, `/hold`, `/reject` | `FAILED` | no |
+| Approving a stored point with missing or unreadable data, or an unknown project, type or system | `/approve` | `FAILED` | no |
 
 *Table 4: Actions, labels and what is saved. Points move through PENDING_APPROVAL, ON_HOLD, ACCEPTED and REJECTED as in Module 2's status lifecycle (its Figure 4). A rejected point can be corrected and submitted again.*
 
@@ -293,6 +296,7 @@ flowchart TD
 | Database missing or forced down (`SURVEY_FORCE_DB_FAILURE=1`) | Module 2 returns ERROR; lookups and reviewer actions catch `DatabaseUnavailable` | `FAILED`, nothing changed |
 | `save_point` or `update_status` returns False | `label_for_write` | `FAILED`, never `SUCCESS` |
 | Point already exists when sending to review | `request_review` | `FAILED` with the engine's reason; no write attempted |
+| Missing or unreadable data, or an unknown project, type or system, when sending to review or approving | `request_review`, `approve` | `FAILED` with the reason; nothing saved or changed |
 | Anything unexpected | catch-all handler | traceback logged, 500, `FAILED` |
 | Seeding fails at startup | `ensure_database` | warning logged, server keeps running, replies say `FAILED` |
 

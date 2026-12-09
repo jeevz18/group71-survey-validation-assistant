@@ -44,7 +44,7 @@ The Streamlit `ChatService` calls Module 1's `handle_message` once per turn. The
 | Whole repository tests | **199 / 199 passed** (Module 2 has 31), excluding Module 4's Streamlit UI tests, which need Streamlit installed | `pytest -q tests --ignore=tests/test_e2e_ui_integration.py` |
 | Endpoints | **11**, all replying in one shape, errors included | `tests/m3/test_m3_contract.py` |
 | False success (a failed write reported as saved) | **0 cases**; removing the safeguard on purpose makes 4 tests fail | forced-failure tests and a deliberate break |
-| Bad data reaching ACCEPTED through a reviewer | **0 cases**: a missing project, an unreadable number and an unknown project are refused with FAILED; a readable flagged record still goes through | `tests/m3/test_m3_request_review.py`, `tests/m3/test_m3_review.py` and a live run |
+| Bad data reaching ACCEPTED through a reviewer | **0 cases**: a flagged record with no project, an unreadable number and an unknown project are refused with FAILED; a readable flagged record still goes through | `tests/m3/test_m3_request_review.py`, `tests/m3/test_m3_review.py` and a live run |
 | Failure recovery | outage gives FAILED and nothing saved; restart gives SUCCESS | `SURVEY_FORCE_DB_FAILURE=1`, tests and a live run |
 | Response time | `/validate` median 3.5 ms, 95th percentile 5.8 ms; `/submit` median 4.0 ms, 95th percentile 7.5 ms | 300 requests each over localhost, SQLite, macOS development machine |
 
@@ -55,7 +55,7 @@ The Streamlit `ChatService` calls Module 1's `handle_message` once per turn. The
 
 **What it does.** Eleven endpoints turn the chatbot's requests into actions: validate, submit, simulate, request review, approve, hold, reject, three read-only lookups, and a health check. Submit saves only a record that passed every rule. A flagged record can be sent to a reviewer as PENDING APPROVAL, and a reviewer can approve, hold or reject it.
 
-**Reviewer checks.** A reviewer judges unusual but readable values, such as an elevation of 12000 m or a point outside the site. A record with a required field missing, a value that cannot be read as a number or timestamp, impossible coordinates, or a project, point type or coordinate system that does not exist is refused with FAILED, because there is nothing a reviewer could judge. Approving re-reads the stored point and applies the same check, so older rows are covered too. Reject and hold still work on such records. An approval with no reviewer note is logged as "no reason given" together with the flags it accepted. Once a point is ACCEPTED, the "why was it flagged?" answer presents its earlier errors as history.
+**Reviewer checks.** A reviewer judges unusual but readable values, such as an elevation of 12000 m or a point outside the site. A flagged record that also has a required field missing, a value that cannot be read as a number or timestamp, impossible coordinates, or a project, point type or coordinate system that does not exist is refused with FAILED, because there is nothing a reviewer could judge. (A record that is only missing a field is not refused: it gets the normal question, with no label.) Approving re-reads the stored point and applies the same check, so older rows are covered too. Reject and hold still work on such records. An approval with no reviewer note is logged as "no reason given" together with the flags it accepted. Once a point is ACCEPTED, the "why was it flagged?" answer presents its earlier errors as history.
 
 **One reply shape.** Every reply, errors included, has the fields `label`, `message`, `point_id`, `validation_status`, `errors`, `missing_fields`, `record` and `data`. A bad request, an unknown URL, a database outage and an unexpected crash all come back as FAILED in this same shape. The dialogue manager keeps `record` as the conversation state.
 
@@ -72,14 +72,15 @@ SURVEY_FORCE_DB_FAILURE=1 (simulated outage)
 POST /submit  P-91                    -> label FAILED,    "P-91 could not be checked because the survey database is unavailable. Nothing was saved."
 ```
 
-Reviewer checks, same code:
+Reviewer checks, (fresh database)
 
 ```
-POST /request-review  no project_id        -> FAILED   "P-601 cannot be sent for review: required details are missing (project_id). Please correct it first. Nothing was saved."
-POST /request-review  lat "abc"            -> FAILED   "P-602 cannot be sent for review: lat must be a number. Please correct it first. Nothing was saved."
-POST /request-review  project PRJ-99       -> FAILED   "P-702 cannot be sent for review: Project 'PRJ-99' does not exist. Please correct it first. Nothing was saved."
-POST /request-review  elevation 12000      -> PENDING APPROVAL   "P-603 was sent to a reviewer for approval."
-POST /approve         P-603                -> SUCCESS            "P-603 status changed to ACCEPTED."
+POST /request-review no project_id                   -> null              "P-601 is missing: project_id."
+POST /request-review no project_id, elevation 12000  -> FAILED            "P-602 cannot be sent for review: required details are missing (project_id). Please correct it first. Nothing was saved."
+POST /request-review lat "abc"                       -> FAILED            "P-603 cannot be sent for review: lat must be a number. Please correct it first. Nothing was saved."
+POST /request-review project PRJ-99                  -> FAILED            "P-604 cannot be sent for review: Project 'PRJ-99' does not exist. Please correct it first. Nothing was saved."
+POST /request-review elevation 12000                 -> PENDING APPROVAL  "P-605 was sent to a reviewer for approval."
+POST /approve        P-605                           -> SUCCESS           "P-605 status changed to ACCEPTED."
 ```
 
 **Reproducibility:** Python 3.14.6 on macOS 26.7.1, fastapi 0.165.1, uvicorn 0.55.0, httpx2 2.18.0, pytest 9.2.0 (all pinned in `requirements.txt`), SQLite from the Python standard library. Commands are in `README_M3.md`.

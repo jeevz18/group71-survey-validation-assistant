@@ -100,7 +100,7 @@ I ran each one end to end on a fresh database. These are the real results.
 | `SUCCESS` | `"SUCCESS: record saved"` | 
 | `FAILED` | `"Nothing was saved"` plus the `message` | 
 
-4. **Ask before sending a flagged record to a reviewer.** Call `/request-review` only after the user agrees (UC5). If a required field is missing, a value is unreadable, or the project, type or coordinate system does not exist, it replies `FAILED` and saves nothing: keep the record and ask the user to correct it.
+4. **Ask before sending a flagged record to a reviewer.** Call `/request-review` only after the user agrees (UC5). If the record is flagged and a required field is also missing, a value is unreadable, or the project, type or coordinate system does not exist, it replies `FAILED` and saves nothing: keep the record and ask the user to correct it.
 
 5. **Take reasons from the backend, not the LLM.** Use `errors[*].message` and `GET /points/{id}/log`. The reason is stored fact. For a point that is ACCEPTED now, the log answer starts "is ACCEPTED now. Earlier log:", so old failures read as history.
 
