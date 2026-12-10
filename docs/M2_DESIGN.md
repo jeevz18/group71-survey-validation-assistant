@@ -80,7 +80,7 @@ Module 2 is a Python library that the backend calls in the same process. It has 
 | `src/data/seed.py` | synthetic database and planted test cases (fixed seed 42) | `build_database` |
 | `src/data/export_csv.py` | CSV export of the data for the report and submission | `export` |
 | `src/rules/demo.py` | command-line demo of the planted cases (video) | `main` |
-| `tests/test_m2_rules.py` | 30 unit tests | — |
+| `tests/test_m2_rules.py` | 31 unit tests | — |
 
 *Table 2: Module 2 components (source files) and their responsibilities.*
 
@@ -244,8 +244,8 @@ Connections are opened through `open_db()`, which commits on success, rolls back
 |---|---|---|---|
 | Unit | 14 planted cases, missing fields, multiple errors, text numbers, non-numeric input, empty record | `tests/test_m2_rules.py` | pass |
 | Unit | database functions: save, duplicate, find, list, log | same | pass |
-| Robustness | timezone, spelling variants, missing DB, simulated outage, corrected resubmission, approval workflow | same | pass |
-| **Total** | | | **30/30 passed**, about 1.8 ms per validation |
+| Robustness | timezone, spelling variants, UTM zone matching the project (added by Spoorthy N Kumar), missing DB, simulated outage, corrected resubmission, approval workflow | same | pass |
+| **Total** | | | **31/31 passed**, about 1.8 ms per validation |
 | End-to-end | through the chat UI | Spoorthy N Kumar (UI and testing) | — |
 
 *Table 6: Module 2 tests and results. The end-to-end tests are run by Spoorthy N Kumar through the chat interface.*

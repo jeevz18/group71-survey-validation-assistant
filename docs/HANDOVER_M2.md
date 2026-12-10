@@ -12,7 +12,7 @@
 | 3 | Dayashri D | 2025AA05351 | Backend API and action layer |
 | 4 | Spoorthy N Kumar | 2025AB05027 | Chat interface, testing and evaluation |
 
-The data and rule engine is finished and tested: 12 validation rules, a synthetic SQLite database, 14 planted test cases and 30 unit tests, all passing. This document says what each of you does next. Function details are in `docs/interfaces.md`; the design is in `docs/M2_DESIGN.md` (PDF: `docs/M2_DESIGN.pdf`).
+The data and rule engine is finished and tested: 12 validation rules, a synthetic SQLite database, 14 planted test cases and 31 unit tests, all passing. This document says what each of you does next. Function details are in `docs/interfaces.md`; the design is in `docs/M2_DESIGN.md` (PDF: `docs/M2_DESIGN.pdf`).
 
 ---
 
@@ -35,7 +35,7 @@ The data and rule engine is finished and tested: 12 validation rules, a syntheti
    pip install -r requirements.txt
    python -m src.data.seed          # creates data/survey.db (synthetic data)
    python -m src.rules.demo         # 14 planted cases, all [PASS]
-   pytest -v tests/test_m2_rules.py # 30 passed
+   pytest -v tests/test_m2_rules.py # 31 passed
    ```
 5. When you create your folder (`src/dialogue/`, `src/api/`, `src/tools/`, `src/ui/`), add an **empty `__init__.py`** inside it, so that imports like `from src.dialogue import ...` work.
 6. Put your code only in your own folder (table below). Commit **in small steps** from **your own account**, push your branch (`git push -u origin <branch>`), and open a **pull request** into `main` on GitHub. Sai (coordinator) reviews and merges it; pull requests that touch `src/data/` or `src/rules/` are also checked by Jeevitha.
