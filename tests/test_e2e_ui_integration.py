@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from streamlit.testing.v1 import AppTest
 
 from src.api.app import create_app
+from src import clock
 from src.data import db, seed
 from src.ui import api_client as ui_api_client
 from src.ui.service import ChatService
@@ -59,6 +60,7 @@ def streamlit_app(tmp_path, monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "fake")
     monkeypatch.setenv("SURVEY_API_URL", "http://127.0.0.1:8000")
     monkeypatch.delenv("SURVEY_FORCE_DB_FAILURE", raising=False)
+    monkeypatch.setattr(clock, "now", lambda: NOW)  # "9:15 today" must not depend on the hour the tests run
     db_path = str(tmp_path / "streamlit_survey.db")
     seed.build_database(db_path, include_flagged_examples=True, write_fixtures=False)
     with TestClient(create_app(db_path=db_path)) as client:

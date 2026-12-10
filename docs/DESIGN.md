@@ -19,6 +19,7 @@ All data in this project is synthetic.
 2. Data and rule engine
 3. Backend API and action layer
 4. Streamlit interface and conversation flow
+5. Dialogue manager and LLM access
 
 ## 1. Overview and coverage of the design requirement
 
@@ -33,11 +34,11 @@ Surveyors type a field record in plain language. The language model only turns t
 | 2 | Data and rule engine | `src/data/`, `src/rules/` |
 | 3 | Backend API and action layer | `src/api/app.py`, `src/api/main.py`, `src/tools/` |
 | 4 | Streamlit interface and conversation flow | `src/ui/` |
-| none | Dialogue manager and LLM access | `src/dialogue/` |
+| 5 | Dialogue manager and LLM access | `src/dialogue/` |
 
 *Table 1.1: The parts of this document and the code each covers.*
 
-The dialogue manager has no part of its own. Its design appears in Figure 3.1 and Figure 3.3 (where it sits in the system and the pipeline), in section 4.5 (conversation state and transitions), in section 4.6 (how the manager routes a turn), and in the dialogue rows of Table 3.5 (LLM and extraction, dialogue state).
+The dialogue manager and its LLM access are part 5. Its conversation state and intent routing are also described from the UI side in sections 4.5 and 4.6, and part 5 refers to them instead of repeating them.
 
 Figures and tables are numbered by part: Figure 3.2 is the second figure of part 3. All diagrams are Mermaid and render on GitHub and in VS Code's Markdown preview.
 
@@ -46,21 +47,21 @@ Figures and tables are numbered by part: Figure 3.2 is the second figure of part
 | Required item | Where it is covered |
 |---|---|
 | High-level architecture diagram | Figure 3.1 (all four modules, the LLM provider and the SQLite file); Figure 4.1 (the UI side); Figure 2.1 (where the rule engine sits) |
-| Component diagrams | Figure 3.2 and Table 3.1 (backend); Figure 2.1 and Table 2.1 (data and rules); Figure 4.1 and Table 4.1 (UI) |
-| User-to-response pipeline | Figure 3.3 and Table 3.2 (steps 5 to 11 are the backend); section 4.6 (the manager's processing sequence) |
+| Component diagrams | Figure 3.2 and Table 3.1 (backend); Figure 2.1 and Table 2.1 (data and rules); Figure 4.1 and Table 4.1 (UI); Figure 5.1 and Table 5.1 (dialogue manager) |
+| User-to-response pipeline | Figure 3.3 and Table 3.2 (steps 5 to 11 are the backend); section 4.6 (the manager's processing sequence); Figure 5.1 (the same turn inside the manager) |
 | Data flows | Figures 2.1, 2.3, 3.1, 3.3 and 4.1 |
-| Model and framework selection with justification | Table 3.5 (combined, all four modules including the LLM and the UI); Table 2.4 and Table 4.4 (per module, with alternatives) |
-| Dialogue state and context design | Section 4.5 and Table 4.2 (state transitions); the cleaned `record` and `missing_fields` that the rule engine returns for the dialogue to keep (section 2.3); the dialogue-state row of Table 3.5 |
+| Model and framework selection with justification | Table 3.5 (combined, all four modules including the LLM and the UI); Table 2.4 and Table 4.4 (per module, with alternatives); Table 5.2 (the language model and its settings) |
+| Dialogue state and context design | Section 4.5 and Table 4.2 (state transitions); section 5.4 (what the state relies on); the cleaned `record` and `missing_fields` that the rule engine returns for the dialogue to keep (section 2.3); the dialogue-state row of Table 3.5 |
 | Input preprocessing | Section 2.5 and Figure 2.3 (`normalise_record`); text understanding by the dialogue extractor (section 4.2) |
-| Intent and model handling | The dialogue extractor with the LLM (section 4.2, Table 3.2, Table 3.5); intent routing in section 4.6. No retrieval in Phase I (planned in section 2.12) |
+| Intent and model handling | The dialogue extractor with the LLM (section 4.2, Table 3.2, Table 3.5); intent routing in section 4.6; the extractor, the nine intents and the model in sections 5.3 to 5.5. No retrieval in Phase I (planned in section 2.12) |
 | Application logic | Sections 2.5 and 2.6 (12 rules, status lifecycle); section 3.5, Figure 3.4 and Table 3.3 (actions and labels) |
 | State persistence | Section 2.4 and Figure 2.2 (SQLite data model); conversation state lives in the Streamlit session, not in SQLite (section 4.2) |
-| Response generation | `explain()` in Table 2.2; labels in section 3.5; the chat reply in sections 4.4 and 4.6 |
+| Response generation | `explain()` in Table 2.2; labels in section 3.5; the dialogue labels in section 5.6; the chat reply in sections 4.4 and 4.6 |
 | Module interface descriptions | Table 2.2 (rule-engine functions); `docs/API_CONTRACT.md` (the 11 endpoints with example replies); Table 4.3 (operations the UI uses) |
 | Technology decision table | Table 3.5 (combined); Table 2.4 and Table 4.4 (per module) |
-| Error handling and "never fake success" | Table 2.3, Table 3.4 and section 4.8 |
-| Testing and reproducibility | Sections 2.10 and 4.10 |
-| Limitations and Phase II | Sections 2.11, 2.12 and 4.11 |
+| Error handling and "never fake success" | Table 2.3, Table 3.4, section 4.8 and Table 5.3 |
+| Testing and reproducibility | Sections 2.10, 4.10 and 5.8 |
+| Limitations and Phase II | Sections 2.11, 2.12, 4.11 and 5.9 |
 | Quality targets, security and deployment, risks, glossary | Sections 1.4 to 1.7 |
 
 *Table 1.2: The design requirement and where each item is covered.*
@@ -986,3 +987,125 @@ These tests verify deterministic behavior and backend state changes. They do not
 - Session conversation state is not persisted across browser sessions or process restarts.
 - Coordinate transformation, map visualization, survey-document retrieval, and advanced anomaly analysis are not implemented in this module.
 - `AppTest` does not replace the required live demonstration. Genuine BITS Prayogshala screenshots must be captured separately for the final report.
+
+## 5. Dialogue manager and LLM access
+
+**Owner:** Sai Kumar T S (2025AA05572), Member 1 and team coordinator. **Scope:** `src/dialogue/` (`llm.py`, `extractor.py`, `state.py`, `manager.py`, `replies.py`). **Depends on:** the backend API, through `src/api/client.py` (part 3). **Used by:** the Streamlit service `src/ui/service.py`, which calls `handle_message` (part 4).
+
+### 5.1 Purpose and responsibilities
+
+The dialogue manager turns a surveyor's sentence into a survey point record, keeps the record across turns, asks only for what is missing, and words the backend's answer. It calls `handle_message(session_id, text)` once per turn and returns `reply`, `status_label` and `record`.
+
+**Key principle:** the language model only reads text. The rule engine decides whether a record is valid, and the backend decides whether it was saved. The reply says "saved" only when the backend label is `SUCCESS`.
+
+It does not validate records, write to the database or authenticate users.
+
+### 5.2 One turn inside the manager
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#e3f2fd", "primaryTextColor": "#263238", "primaryBorderColor": "#1565c0", "secondaryTextColor": "#263238", "tertiaryTextColor": "#263238", "textColor": "#263238", "titleColor": "#263238", "lineColor": "#607d8b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f3f5f6", "clusterBorder": "#607d8b"}}}%%
+flowchart TB
+    USER(["User message"])
+    LLM["Gemini<br/>JSON output"]
+    CLI["ApiClient<br/>src/api/client.py"]
+    BE["FastAPI backend<br/>rules and database"]
+    OUT(["reply, status_label, record"])
+
+    subgraph DLG["src/dialogue"]
+        HM["handle_message(session_id, text)<br/>manager.py"]
+        PEND{"Review confirmation<br/>pending?"}
+        YN["Handle the yes / no answer first<br/>manager.py"]
+        EXT["extract(text, now)<br/>extractor.py"]
+        MRG["state.merge(fields)<br/>empty values never overwrite<br/>state.py"]
+        RT{"Route by intent<br/>manager.py"}
+        REP["Wording and status label<br/>replies.py"]
+    end
+
+    USER --> HM --> PEND
+    PEND -- "yes or no pending" --> YN --> CLI
+    PEND -- "nothing pending" --> EXT
+    EXT <-. "llm.py, optional" .-> LLM
+    EXT -- "intent, point_ref, note, fields" --> MRG --> RT
+    RT -- "backend action" --> CLI --> BE
+    RT -- "out_of_scope: no backend call" --> REP
+    BE -- "label, message, errors,<br/>missing_fields, record" --> REP --> OUT
+
+    classDef dialogC fill:#ede7f6,stroke:#5e35b1,color:#311b92
+    classDef backC fill:#fff3e0,stroke:#e65100,color:#bf360c
+    classDef ext fill:#eceff1,stroke:#455a64,color:#263238
+    class HM,PEND,YN,EXT,MRG,RT,REP dialogC
+    class BE backC
+    class USER,OUT,CLI,LLM ext
+    style DLG fill:#f6f2fb,stroke:#5e35b1,color:#263238
+```
+
+*Figure 5.1: One turn inside the dialogue manager (purple: `src/dialogue`, orange: backend, grey: user, shared API client and the model provider). The numbered sequence of the same turn is in section 4.6; where the manager sits in the system is Figure 3.1 and Figure 4.1.*
+
+### 5.3 Components
+
+| File | Responsibility |
+|---|---|
+| `llm.py` | Calls Gemini over HTTPS (standard library only) and reads `.env`. Each call has a 20 s timeout; transient errors (429, 503, timeout) are retried up to three tries, 1.5 s apart. Raises `LLMError` when the model is unavailable. |
+| `extractor.py` | Prompts the model for JSON: one of nine intents (`record`, `check_only`, `lookup`, `why_flagged`, `send_for_review`, `review_approve`, `review_reject`, `review_hold`, `out_of_scope`) and only the fields the user stated. The prompt tells the model to leave `coord_system` empty unless the user names it, and to write "p 95" as `P-95`. "Today" and times are resolved with the current survey time (`src/clock.py`). With `LLM_PROVIDER=fake` a deterministic regex extractor replaces the model, for tests and offline demos. |
+| `state.py` | `SessionState` per session ID: surveyor, record, errors, validation status, pending review confirmation. `merge`, `clear_record`, `get_session`, `clear_session`. |
+| `manager.py` | Intent routing, multi-turn logic, review confirmation, a dry run for check-only turns, and the calls to the backend. |
+| `replies.py` | Status labels and reply wording: the missing-field question, the flag explanation, saved, not saved, simulated, outage, model unavailable, and the help text. |
+
+*Table 5.1: Dialogue components.*
+
+### 5.4 State and intents
+
+The state transitions are Table 4.2 (section 4.5), and the intents with the backend call each one triggers are in section 4.6. Part 5 does not repeat them. What they rely on:
+
+- State is kept in process memory, keyed by session ID. Different sessions never share state.
+- `merge` never lets an empty value overwrite a stored one. A message with a different point ID starts a fresh record and keeps the surveyor.
+- A message that is only a number with an optional unit (for example "912.4 m") is treated as a record intent that sets the elevation, so a one-word answer to a clarification question is merged into the open record.
+- An unrelated message is `out_of_scope`: no backend call, and an `INFO` reply that says what the bot can do.
+
+### 5.5 Model choice and reproducibility
+
+| Item | Value |
+|---|---|
+| Provider and model | Google Gemini, `gemini-3.5-flash-lite` (configurable with `GEMINI_MODEL`) |
+| Temperature | 0.0 |
+| Max output tokens | 512 |
+| Output format | JSON (`responseMimeType: application/json`) |
+| Call method | HTTPS with the Python standard library; 20 s timeout; three tries per call |
+| Key | `GEMINI_API_KEY` in `.env`, never committed; placeholder in `.env.example` |
+| Offline mode | `LLM_PROVIDER=fake` selects a deterministic regex extractor for tests |
+| Tested on | Python 3.14 (Codespaces) and Python 3.12 (BITS Prayogshala) |
+
+*Table 5.2: Language-model settings.*
+
+Gemini was chosen because it is hosted (no GPU needed), supports JSON output and has a free tier suitable for a demo. Temperature 0 keeps extraction repeatable. The model name is configurable because a first choice (`gemini-2.5-flash`) was retired for new users.
+
+### 5.6 Response labels
+
+The backend returns `SUCCESS`, `SIMULATED`, `PENDING APPROVAL` or `FAILED` (section 3.5). The dialogue manager adds `NEEDS INFO`, `FLAGGED` and `INFO` for turns where nothing is saved. `SIMULATED` is used for check-only turns ("just check", "do not save"): the reply says nothing was saved and keeps the record, so "save it" submits it. The bot never shows `SUCCESS` or "saved" unless the backend label is `SUCCESS`.
+
+### 5.7 Error handling
+
+| Situation | Behaviour |
+|---|---|
+| Model unavailable, bad key, or timeout (after three tries) | `FAILED`, "the language model is unavailable"; nothing is sent to the backend or saved |
+| Backend unreachable | `FAILED`, "The backend is unavailable. Nothing was saved."; the record is kept for a retry |
+| Database outage (`SURVEY_FORCE_DB_FAILURE=1`) | `FAILED` from the backend, shown as is |
+| Unrelated message | `INFO` reply listing what the bot can do |
+| Unusual phrasing misread by the model | The rule engine still checks every record, so a misread cannot cause a false save |
+
+*Table 5.3: Failure behaviour of the dialogue manager. The UI-side view is section 4.8.*
+
+### 5.8 Verification
+
+- `tests/test_dialogue.py` (14 tests) runs offline with the fake provider and the API test client.
+- `tests/test_extraction_eval.py` (10 tests) and `src/evaluation/` score the extractor against 34 labelled messages. The offline extractor gets 23 of 34 exactly right and the right intent in 29 of 34. Gemini, over 102 calls, got 94 exactly right with the original prompt (3 wrong values, 4 invented fields) and 101 of 102 after a two-line prompt fix (0 wrong, 0 invented, 1 failed call from an HTTP 503). The same prompt on BITS Prayogshala (Linux, Python 3.13.9) got all 102 exactly right, with no wrong or invented field and no failed call. The runs are in `evidence/extraction_eval/`.
+- The whole suite is 229 tests without the Streamlit integration tests and 247 with them (`README.md`, section 10).
+- Live checks with the real model on BITS Prayogshala: use cases UC1 to UC5, a backend outage and recovery; the screenshots are `evidence/app_01_*.png` to `evidence/app_07_*.png`.
+
+### 5.9 Limitations and future work
+
+- Session state is in memory and is lost on restart.
+- Extraction depends on the model and can misread unusual phrasing (retries and the rule engine limit the damage). The evaluation covers 34 messages; it is not a large benchmark.
+- "Today" and times are read in the survey time zone (India time by default, `SURVEY_TIMEZONE`), not the zone of the machine (`src/clock.py`).
+- Reviewer actions are not access-controlled in Phase I.
+- Phase II: persistent sessions, a larger extraction evaluation set, and role-based review.

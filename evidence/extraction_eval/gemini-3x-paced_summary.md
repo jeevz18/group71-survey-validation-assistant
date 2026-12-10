@@ -62,7 +62,7 @@ Measures the extractor only: chat text in, intent and fields out. It does not ru
   - got: `{"intent": "record", "point_ref": null, "note": null, "fields": {"point_type": "control", "coord_system": "WGS84", "lat": 13.045, "lon": 77.596}}`
 - **E17** (no_invention, repeat 1): "P-63 topo, PRJ-01, 13.0462 N 77.5961 E, elevation 903, 9:40 today, surveyor S-01, GNSS-R1"
   - unsupported: ['coord_system']
-  - got: `{"intent": "record", "point_id": "P-63", "project_id": "PRJ-01", "point_type": "topo", "coord_system": "WGS84", "lat": 13.0462, "lon": 77.5961, "elevation": 903.0, "observed_at": "2026-12-05T09:40:00", "surveyor": "S-01", "instrument": "GNSS-R1"}}`
+  - got: `{"intent": "record", "point_ref": null, "note": null, "fields": {"point_id": "P-63", "project_id": "PRJ-01", "point_type": "topo", "coord_system": "WGS84", "lat": 13.0462, "lon": 77.5961, "elevation": 903.0, "observed_at": "2026-12-05T09:40:00", "surveyor": "S-01", "instrument": "GNSS-R1"}}`
 - **E23** (lookup, repeat 1): "Can you pull up p 17 for me?"
   - point reference differs
   - got: `{"intent": "lookup", "point_ref": "17", "note": null, "fields": {}}`

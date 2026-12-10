@@ -10,13 +10,13 @@ HOW TO BUILD THE PDF  (output name: Group_71_A1_PhaseI_Report.pdf, saved in repo
   Image paths are relative to report/, so build from the repository root or keep the folder layout.
 
 BEFORE BUILDING, search this file for "TO FILL" and fill every one (they show in bold):
-- Stream link, video timestamps (mm:ss) for all four members, signatures and dates
-- Sai Kumar T S: his own AI-assistance line, and confirm or replace the challenge in section 6.1
-- Spoorthy N Kumar: GitHub profile link for the commits row
-- Prayogshala screenshots: seed, rules demo, pytest (229 passed), Streamlit overview. (The UC1-UC5, outage and API-log screenshots of section 6.5 are Sai's and already exist.)
-- (done 10 Dec) tests/test_e2e_ui_integration.py re-run with Streamlit 1.54.0: all 18 pass, 247 in the whole suite
-- Everyone: read section 8.8 and the two prompt lines added in src/dialogue/extractor.py (Sai owns that file)
-- After the last merge: add the merge commit IDs, then tag the repository assignment-1
+  - Stream link, video timestamps (mm:ss) for all four members, signatures and dates
+  - Sai Kumar T S: his own AI-assistance line, and confirm or replace the challenge in section 6.1
+  - Spoorthy N Kumar: GitHub profile link for the commits row
+  - Prayogshala screenshots: seed, rules demo, pytest (229 passed), Streamlit overview. (The UC1-UC5, outage and API-log screenshots of section 6.5 are Sai's and already exist.)
+  - (done 10 Dec) tests/test_e2e_ui_integration.py re-run with Streamlit 1.54.0: all 18 pass, 247 in the whole suite
+  - Everyone: read section 8.8 and the two prompt lines added in src/dialogue/extractor.py (Sai owns that file)
+  - After the last merge: add the merge commit IDs, then tag the repository assignment-1
 Delete this comment block before exporting if the tool prints comments.
 -->
 
@@ -49,7 +49,7 @@ Field surveyors record survey points: an ID, a project, a point type, coordinate
 
 The surveyor types a record in plain language. A language model (Google Gemini, `gemini-3.5-flash-lite`) only turns the text into fields; it never decides whether a record is valid. Twelve deterministic rules over a SQLite database make that decision, so the same record always gets the same answer and every rejection names a rule and a reason. A FastAPI backend with 11 endpoints acts on the result and labels every outcome `SUCCESS`, `SIMULATED`, `PENDING APPROVAL` or `FAILED`; it reports `SUCCESS` only after the database confirms the write. A dialogue manager and a Streamlit chat page keep the conversation state, ask only for what is missing, explain why a record was flagged, and route flagged records to a reviewer.
 
-Phase I runs locally on synthetic data. All 14 planted test cases give the expected result, the 229 automated tests pass, and no test found a reply that said "saved" without a confirmed write. The real language model was also measured on 34 test messages: 94 of 102 answers were exactly right with the first prompt and 101 of 102 after a two-line fix that the measurement led to (the same messages were used for both, so the second figure is optimistic; section 8.8). The system does not convert coordinate systems, draw maps or read documents; these and the other limitations are listed in section 9.
+Phase I runs locally on synthetic data. All 14 planted test cases give the expected result, the 229 automated tests pass, and no test found a reply that said "saved" without a confirmed write. The real language model was also measured on 34 test messages: 94 of 102 answers were exactly right with the first prompt and 101 of 102 after a two-line fix that the measurement led to (the same messages were used for both, so the second figure is optimistic; section 8.8). A repeat of the fixed prompt on BITS Prayogshala got 102 of 102. The system does not convert coordinate systems, draw maps or read documents; these and the other limitations are listed in section 9.
 
 ## 2. Approved problem and five use cases
 
@@ -125,7 +125,7 @@ Responsibilities of the other modules:
 | Rule coverage | every rule must be exercised | 12 of 12 rules triggered | `tests/fixtures/test_cases.json` (rule engine report) | 12 of 12 |
 | False-success count | a user must never be told "saved" when it was not | 0 | forced-failure tests; deliberately removing the safeguard must break them | 0; the break makes 4 tests fail |
 | Clarification | missing information is asked for, not rejected | every incomplete record gives `NEEDS_INFO` with the field names | TC-03 and the multi-turn test | met |
-| Extraction accuracy (real model) | a wrong or invented field would corrupt a record | no wrong or invented field | `python -m src.evaluation.extraction_eval --provider gemini --repeats 3 --pace 5` on 34 messages (section 10) | original prompt: 94 of 102 exactly right, 3 wrong values, 4 invented fields; after a two-line prompt fix: 101 of 102 (the one miss was an HTTP 503 from the service) |
+| Extraction accuracy (real model) | a wrong or invented field would corrupt a record | no wrong or invented field | `python -m src.evaluation.extraction_eval --provider gemini --repeats 3 --pace 5` on 34 messages (section 10) | original prompt: 94 of 102 exactly right, 3 wrong values, 4 invented fields; after a two-line prompt fix: 101 of 102 (the one miss was an HTTP 503 from the service); the same prompt on BITS Prayogshala: 102 of 102, no failed call |
 | Validation time | validation must not slow the chat | under 50 ms per record | average of 10 runs over the 14 planted cases | 1.8 ms (development laptop, rule engine report) |
 | Automated tests | the build must stay green | all pass | `python -m pytest -q tests --ignore=tests/test_e2e_ui_integration.py` | 229 of 229 |
 
@@ -668,7 +668,7 @@ Dialogue and interface:
 | Model access | Gemini REST API (`generateContent`) called with Python's `urllib`; temperature 0.0, maximum output tokens 512, timeout 20 s, up to 3 attempts with a 1.5 s wait, only on transient errors |
 | Batch size | 1: one extraction request per chat message |
 | Libraries | fastapi 0.165.1, uvicorn 0.55.0, httpx2 2.18.0, pytest 9.2.0, streamlit 1.54.0 (`requirements.txt`); SQLite from the Python standard library |
-| Python | 3.14.6 on macOS and 3.12.3 on Linux (BITS Prayogshala) |
+| Python | 3.14.6 on macOS; 3.12.3 and 3.13.9 on Linux (BITS Prayogshala) |
 | Data | synthetic, generated with a fixed random seed by `python -m src.data.seed`: 2 projects, 31 valid points, 3 example problem points, 14 planted test cases |
 | Test workload | the 229 automated tests, the 14 planted cases in `tests/fixtures/test_cases.json`, the five use cases, and 34 extraction messages in `tests/fixtures/extraction_cases.json` (3 repeats each) |
 | Model measurement | `python -m src.evaluation.extraction_eval`: intent, field recall and precision, invented fields, repeatability and latency per call; raw logs in `evidence/extraction_eval/`. Token use is not measured. |
@@ -977,32 +977,32 @@ The last three fixes (the reviewer race, the survey time zone and the check-only
 
 Everything above uses the offline extractor, so none of it shows how Gemini behaves. This section measures it. The harness (`src/evaluation/extraction_eval.py`) sends 34 messages written by the team to the extractor, 3 times each, and scores the intent and every field against the expected answer. The messages cover complete and UTM records, messy phrasing, relative times, one-field answers, check-only requests, lookups, reviewer decisions, out-of-scope requests, an injection attempt, and messages where nothing may be invented. The clock given to the model is fixed, so "yesterday" has one right answer. Text is compared ignoring case and numbers by value, but a changed point ID counts as an error, because submitting a record does not repair it. The harness and the two prompt lines described below were added by Dayashri D; the prompt belongs to the dialogue module.
 
-| Metric | Offline regex extractor | Gemini, original prompt | Gemini, after the prompt fix |
-|---|---|---|---|
-| Calls | 34 | 102 | 102 |
-| Calls with no usable answer | 0.0% (0/34) | 0.0% (0/102) | 1.0% (1/102) |
-| Intent correct | 85.3% (29/34) | 100.0% (102/102) | 99.0% (101/102) |
-| Whole extraction exactly right | 67.6% (23/34) | 92.2% (94/102) | 99.0% (101/102) |
-| Exactly right, among calls that got an answer | 67.6% (23/34) | 92.2% (94/102) | 100.0% (101/101) |
-| Wrong values | 1 | 3 | 0 |
-| Unsupported (invented) fields | 0 | 4 | 0 |
-| Stated values missed (failed calls count here) | 17 | 0 | 10 |
-| Identical answer on every repeat | n/a (1 repeat) | 79.4% (27/34) | 82.4% (28/34) |
-| Latency median / p95 | n/a | 0.98 s / 1.56 s | 1.12 s / 7.94 s |
+| Metric | Offline regex extractor | Gemini, original prompt | Gemini, after the prompt fix | Gemini, same prompt, BITS Prayogshala |
+|---|---|---|---|---|
+| Calls | 34 | 102 | 102 | 102 |
+| Calls with no usable answer | 0.0% (0/34) | 0.0% (0/102) | 1.0% (1/102) | 0.0% (0/102) |
+| Intent correct | 85.3% (29/34) | 100.0% (102/102) | 99.0% (101/102) | 100.0% (102/102) |
+| Whole extraction exactly right | 67.6% (23/34) | 92.2% (94/102) | 99.0% (101/102) | 100.0% (102/102) |
+| Exactly right, among calls that got an answer | 67.6% (23/34) | 92.2% (94/102) | 100.0% (101/101) | 100.0% (102/102) |
+| Wrong values | 1 | 3 | 0 | 0 |
+| Unsupported (invented) fields | 0 | 4 | 0 | 0 |
+| Stated values missed (failed calls count here) | 17 | 0 | 10 | 0 |
+| Identical answer on every repeat | n/a (1 repeat) | 79.4% (27/34) | 82.4% (28/34) | 91.2% (31/34) |
+| Latency median / p95 | n/a | 0.98 s / 1.56 s | 1.12 s / 7.94 s | 3.59 s / 13.84 s |
 
-*Table 20: extraction results from the raw logs in `evidence/extraction_eval/`: the offline extractor, and Gemini before and after the prompt fix, on the same 34 messages (3 repeats for Gemini).*
+*Table 20: extraction results from the raw logs in `evidence/extraction_eval/`: the offline extractor, Gemini before and after the prompt fix, and the fixed prompt again on BITS Prayogshala, on the same 34 messages (3 repeats for Gemini).*
 
 What it found:
 
 - **A wrong ID that the rules accept.** For "p 95 boundary, ..." Gemini returned the ID `95` on all 3 repeats. The rule engine returned `ACCEPTED` with no errors, exactly as for `P-95`, so the record would have been saved under the wrong ID. This is the known gap "IDs are not format-checked" (section 9), now shown with a real model answer.
 - **An invented field.** For "13.0462 N 77.5961 E" it added `coord_system: WGS84` on all 3 repeats, and once for a message that had only the words "latitude" and "longitude". The prompt says never to guess.
 - **A reference without its prefix.** For "pull up p 17" it returned the lookup reference `17` once in 3 repeats. Lookup search is fuzzy, so this is the mildest of the three.
-- **Not fully repeatable at temperature 0.** The answers were identical on every repeat for 79.4% of cases before the fix and 82.4% after. Most differences were an optional point reference that a record ignores; the ones that mattered are the two items above.
+- **Not fully repeatable at temperature 0.** The answers were identical on every repeat for 79.4% of cases before the fix, 82.4% after, and 91.2% on the BITS Prayogshala run. Most differences were an optional point reference that a record ignores; the ones that mattered are the two items above.
 - **Quota and outages.** A first Gemini run with 0.5 s between calls hit the provider's rate limit (HTTP 429 on 25 of 102 calls). It is kept in the evidence folder and is not counted above; the runs above leave 5 s between calls. One call in the last run failed with HTTP 503 after three attempts. In the chat that is a `FAILED` reply and nothing is saved.
 
 **The fix.** Two lines were added to the prompt: the format of a point ID (`P-91`; "p 95" must be written `P-95`), and that `coord_system` is set only when the user names it. A rule in the rule engine that checks the ID pattern would be a stronger defence, because it does not depend on the model. It is left for Phase II, because it adds a thirteenth rule and its tests.
 
-**Limits of this evidence.** The same 34 messages found the problems and then confirmed the fix, so the "after" figures are optimistic: they show that these defects are gone, not what a new set of messages would score. The sample is small, one model, one afternoon, and the messages were written by the team, not by surveyors. Latency is the whole call as the chat sees it, including retries that the client does not log. Token use is not measured. The runs used commit `205442c` plus the then-uncommitted evaluation files. Reproduce with `python -m src.evaluation.extraction_eval --provider gemini --repeats 3 --pace 5` (about 16 minutes; needs `GEMINI_API_KEY`).
+**Limits of this evidence.** The same 34 messages found the problems and then confirmed the fix, so the "after" figures are optimistic: they show that these defects are gone, not what a new set of messages would score. The sample is small, one model, one afternoon, and the messages were written by the team, not by surveyors. Latency is the whole call as the chat sees it, including retries that the client does not log. Token use is not measured. The laptop runs used commit `205442c` plus the then-uncommitted evaluation files; the BITS Prayogshala runs (Linux, Python 3.13.9, run ids `lab-offline` and `lab-gemini-3x`) used commits `418ecc5` and `b125858`. Reproduce with `python -m src.evaluation.extraction_eval --provider gemini --repeats 3 --pace 5` (about 16 minutes; needs `GEMINI_API_KEY`).
 
 ## 9. Limitations
 

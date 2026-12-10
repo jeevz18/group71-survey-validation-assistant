@@ -60,7 +60,7 @@ def _decide(point_id, new_status, note, db_path):
 
     # Guard: a decision only makes sense on a point still waiting for one.
     if point["status"] not in REVIEWABLE:
-        return _failed(point_id, f"{point_id} is not waiting for review (status {point['status']}).")
+        return _failed(point_id, _not_waiting(point_id, point["status"]))
     
     # Only approving makes data official: never accept what is missing or unreadable.
     if new_status == config.STATUS_ACCEPTED:
@@ -71,10 +71,11 @@ def _decide(point_id, new_status, note, db_path):
                 flags = ", ".join(_accepted_flags(point_id, db_path))
                 note = "no reason given" + (f"; accepted flags: {flags}" if flags else "")
 
-    # update_status never raises; it returns False on failure
-    changed = db.update_status(point_id, new_status, note=note, db_path=db_path)
+    # update_status never raises; it returns False on failure, or if another reviewer decided first
+    changed = db.update_status(point_id, new_status, note=note, db_path=db_path,
+                               expected_statuses=REVIEWABLE)
     if not changed:
-        return _failed(point_id, f"The status of {point_id} could not be updated.")
+        return _failed(point_id, _why_not_updated(point_id, db_path))
 
     return ActionResult(
         label_for_write(changed),

@@ -1,4 +1,4 @@
-# Extraction evaluation: lab-offline
+# Extraction evaluation: offline-baseline
 
 Measures the extractor only: chat text in, intent and fields out. It does not run the rules or the backend.
 
@@ -10,10 +10,10 @@ Measures the extractor only: chat text in, intent and fields out. It does not ru
 | repeats | 1 |
 | cases | 34 |
 | clock_given_to_model | 2026-12-05T12:00:00 |
-| started_utc | 2026-12-10T18:23:20+00:00 |
-| python | 3.13.9 |
-| platform | Linux-5.14.0-570.55.1.el9_6.x86_64-x86_64-with-glibc2.34 |
-| git_commit | 418ecc5 |
+| started_utc | 2026-12-10T12:41:59+00:00 |
+| python | 3.14.6 |
+| platform | macOS-26.7.1-arm64-arm-64bit-Mach-O |
+| git_commit | 0770ec1 |
 
 ## Results
 

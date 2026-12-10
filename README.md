@@ -35,7 +35,7 @@ An additional negative scenario is the database outage: the reply is `FAILED` an
 | Rule coverage | every rule must be exercised | 12 of 12 rules triggered | `tests/fixtures/test_cases.json` (rule engine report) | 12 of 12 |
 | False-success count | a user must never be told "saved" when it was not | 0 | forced-failure tests; deliberately removing the safeguard must break them | 0; the break makes 4 tests fail |
 | Clarification | missing information is asked for, not rejected | every incomplete record gives `NEEDS_INFO` with the field names | TC-03 and the multi-turn test | met |
-| Extraction accuracy (real model) | a wrong or invented field would corrupt a record | no wrong or invented field | `python -m src.evaluation.extraction_eval --provider gemini --repeats 3 --pace 5` on 34 messages (section 10) | original prompt: 94 of 102 exactly right, 3 wrong values, 4 invented fields; after a two-line prompt fix: 101 of 102 (the one miss was an HTTP 503 from the service) |
+| Extraction accuracy (real model) | a wrong or invented field would corrupt a record | no wrong or invented field | `python -m src.evaluation.extraction_eval --provider gemini --repeats 3 --pace 5` on 34 messages (section 10) | original prompt: 94 of 102 exactly right, 3 wrong values, 4 invented fields; after a two-line prompt fix: 101 of 102 (the one miss was an HTTP 503 from the service); the same prompt on BITS Prayogshala: 102 of 102, no failed call |
 | Validation time | validation must not slow the chat | under 50 ms per record | average of 10 runs over the 14 planted cases | 1.8 ms (development laptop, rule engine report) |
 | Automated tests | the build must stay green | all pass | `python -m pytest -q tests --ignore=tests/test_e2e_ui_integration.py` | 229 of 229 |
 
@@ -77,7 +77,7 @@ flowchart LR
 
 *Table 3: module responsibilities.*
 
-Design document: `docs/DESIGN.md`, one document for the whole system. Part 1 is the overview and the coverage of the design requirement; part 2 is the data model and rule engine; part 3 is the backend (architecture, components, pipeline, error handling, and the combined technology table); part 4 is the chat interface (conversation state and verification). How other modules use the rule engine, with a function reference: `docs/interfaces.md`. Backend contract for the dialogue manager and the UI: `docs/API_CONTRACT.md`.
+Design document: `docs/DESIGN.md`, one document for the whole system. Part 1 is the overview and the coverage of the design requirement; part 2 is the data model and rule engine; part 3 is the backend (architecture, components, pipeline, error handling, and the combined technology table); part 4 is the chat interface (conversation state and verification); part 5 is the dialogue manager and language-model access (components, model settings, labels, error handling). How other modules use the rule engine, with a function reference: `docs/interfaces.md`. Backend contract for the dialogue manager and the UI: `docs/API_CONTRACT.md`.
 
 ### Backend API
 
@@ -267,8 +267,9 @@ python -m src.evaluation.extraction_eval --provider gemini --repeats 3 --pace 5 
 | Offline regex extractor (34 calls) | 23 of 34 | 1 | 0 | 0 |
 | Gemini, original prompt (102 calls) | 94 of 102 | 3 | 4 | 0 |
 | Gemini, after a two-line prompt fix (102 calls) | 101 of 102 | 0 | 0 | 1 (HTTP 503) |
+| Gemini, same prompt, run on BITS Prayogshala (102 calls) | 102 of 102 | 0 | 0 | 0 |
 
-*Table 7a: extraction results. Source: `evidence/extraction_eval/`.*
+*Table 7a: extraction results. The last row is the run on BITS Prayogshala (Linux, Python 3.13.9, run id and file prefix `lab-gemini-3x`; median 3.6 s per call, identical answer on all three repeats for 31 of 34 messages). The offline extractor gave the same 23 of 34 there (run id `lab-offline`). Source: `evidence/extraction_eval/`.*
 
 It found a real defect: for "p 95 boundary, ..." Gemini returned the ID `95`, and the rule engine accepted it as valid. The prompt now states the ID format. Read the caveats in `evidence/extraction_eval/README.md` before quoting these numbers: the same 34 messages found the problems and confirmed the fix, so the second Gemini row is optimistic; and a first run at a faster pace hit the provider's rate limit (HTTP 429 on 25 of 102 calls) and is kept only as a record of that.
 
@@ -280,7 +281,7 @@ It found a real defect: for "p 95 boundary, ..." Gemini returned the ID `95`, an
 | Model access | Gemini REST API (`generateContent`) called with Python's `urllib`; temperature 0.0, maximum output tokens 512, timeout 20 s, up to 3 attempts with a 1.5 s wait, only on transient errors |
 | Batch size | 1: one extraction request per chat message |
 | Libraries | fastapi 0.165.1, uvicorn 0.55.0, httpx2 2.18.0, pytest 9.2.0, streamlit 1.54.0 (`requirements.txt`); SQLite from the Python standard library |
-| Python | 3.14.6 on macOS and 3.12.3 on Linux (BITS Prayogshala) |
+| Python | 3.14.6 on macOS; 3.12.3 and 3.13.9 on Linux (BITS Prayogshala) |
 | Data | synthetic, generated with a fixed random seed by `python -m src.data.seed`: 2 projects, 31 valid points, 3 example problem points, 14 planted test cases |
 | Test workload | the 229 automated tests, the 14 planted cases in `tests/fixtures/test_cases.json`, the five use cases, and 34 extraction messages in `tests/fixtures/extraction_cases.json` (3 repeats each) |
 | Model measurement | `python -m src.evaluation.extraction_eval`: intent, field recall and precision, invented fields, repeatability and latency per call; raw logs in `evidence/extraction_eval/`. Token use is not measured. |
