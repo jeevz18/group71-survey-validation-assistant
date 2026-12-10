@@ -1,46 +1,65 @@
-# Extraction Evaluation Analysis: `gemini-3x`
+# Extraction evaluation: lab-gemini-3x
 
-This evaluation report reflects **API infrastructure reliability issues** much more than extraction capability. While the headline exact-match accuracy appears low (`71.6%`), nearly all failures were caused by network/HTTP errors rather than model mistakes.
+Measures the extractor only: chat text in, intent and fields out. It does not run the rules or the backend.
 
----
+## Settings
 
-## 1. The Dominant Issue: HTTP Failures
+| Item | Value |
+|---|---|
+| provider | gemini |
+| repeats | 3 |
+| cases | 34 |
+| clock_given_to_model | 2026-12-05T12:00:00 |
+| started_utc | 2026-12-10T19:03:24+00:00 |
+| python | 3.13.9 |
+| platform | Linux-5.14.0-570.55.1.el9_6.x86_64-x86_64-with-glibc2.34 |
+| git_commit | b125858 |
+| model | gemini-3.5-flash-lite |
+| temperature | 0.0 |
+| max_output_tokens | 512 |
+| timeout_seconds | 20 |
+| attempts_per_call | 3 |
 
-* **24.5% (`25/102`) of all calls failed** with `LLM call failed: HTTPError`, returning `None` after exhausting `attempts_per_call: 3`.
-* Failures cluster heavily in **Repeat 2** (`E01`, `E02`, `E05`–`E08`, `E27`–`E31`) and **Repeat 3** (`E13`, `E14`, `E16`, `E32`–`E34`), strongly indicating transient rate-limiting (`429`) or gateway timeouts (`502`/`504`) during the run rather than prompt-specific errors.
-* This also explains why **Identical answer on every repeat** is only `32.4%` (`11/34`)—a case fails consistency if even one of its three repeats hits an `HTTPError`.
+## Results
 
----
+| Metric | Result |
+|---|---|
+| Calls | 102 (34 cases x 3 repeats) |
+| Calls that failed (no usable answer) | 0.0% (0/102) |
+| Intent correct | 100.0% (102/102) |
+| Whole extraction exactly right | 100.0% (102/102) |
+| Field recall (stated values found with the right value) | 100.0% (327/327) |
+| Field precision (returned values that are right) | 100.0% (327/327) |
+| Wrong values | 0 |
+| Stated values missed | 0 |
+| Unsupported fields (returned but not stated) | 0 |
+| Identical answer on every repeat | 91.2% (31/34) of cases |
+| Latency per call (median / p95 / max) | 3.59 s / 13.84 s / 22.99 s |
 
-## 2. True Model Accuracy (Excluding HTTP Errors)
+## By category
 
-When the model actually returned a response (`77` usable calls):
+| Category | Calls | Exactly right | Intent correct |
+|---|---|---|---|
+| check_only | 9 | 100.0% (9/9) | 100.0% (9/9) |
+| complete_record | 6 | 100.0% (6/6) | 100.0% (6/6) |
+| lookup | 9 | 100.0% (9/9) | 100.0% (9/9) |
+| messy_phrasing | 3 | 100.0% (3/3) | 100.0% (3/3) |
+| no_invention | 9 | 100.0% (9/9) | 100.0% (9/9) |
+| out_of_scope | 12 | 100.0% (12/12) | 100.0% (12/12) |
+| relative_time | 9 | 100.0% (9/9) | 100.0% (9/9) |
+| review | 15 | 100.0% (15/15) | 100.0% (15/15) |
+| short_answer | 21 | 100.0% (21/21) | 100.0% (21/21) |
+| utm_record | 3 | 100.0% (3/3) | 100.0% (3/3) |
+| why_flagged | 6 | 100.0% (6/6) | 100.0% (6/6) |
 
-| Metric | Raw Result | Effective Result (Usable Calls) |
-| :--- | :--- | :--- |
-| **Intent Correct** | 75.5% (77/102) | **100.0% (77/77)** |
-| **Whole Extraction Exactly Right** | 71.6% (73/102) | **94.8% (73/77)** |
-| **Field Precision** | 98.6% (219/222) | **98.6% (219/222)** |
-| **Unsupported Fields** | 1 | **1** |
+## Every mismatch
 
-* **Zero Intent Errors:** Every call that received a response classified the intent accurately (including `out_of_scope` and prompt-injection tests like `E34`).
-* **Strong No-Invention Discipline:** Only `1` unsupported field appeared across all `77` successful responses, showing the model respected negative constraints reliably when reachable.
+None.
 
----
+## How to read this
 
-## 3. Actual Extraction Mistakes (Only 4 Total)
-
-Out of `77` completed calls, only `4` had extraction errors (likely `E04` across all 3 repeats plus `E23` repeat 1):
-
-1. **Point ID Normalization (`E04`, `E23`):**
-   * **Input:** `"p 95 boundary..."` $\rightarrow$ **Extracted:** `"point_id": "95"` (Expected: `"P-95"`)
-   * **Input:** `"Can you pull up p 17 for me?"` $\rightarrow$ **Extracted:** `"point_ref": "17"` (Expected: `"P-17"`)
-   * **Root Cause:** When the hyphen is omitted and replaced by a space (`p 95`, `p 17`), the model strips the `"p"` prefix instead of normalizing it.
-
----
-
-## 4. Recommended Next Steps
-
-1. **Inspect the Raw Log:** Check the raw per-call log next to `gemini-3x_summary.md` to confirm the exact HTTP status codes (e.g., `429 Resource Exhausted` vs. `503 Unavailable`).
-2. **Harden Retry & Throttling Logic:** Add exponential backoff with jitter and/or reduce request concurrency between repeats so transient HTTP errors do not skew evaluation metrics.
-3. **Add Point ID Normalization Rule:** Update the extractor prompt with an explicit rule and few-shot example instructing the model to standardize spaced or unhyphenated point identifiers (`p 95`, `p95`, `P 17`) into canonical `P-<number>` format.
+- Latency is the whole call as the chat sees it: network time plus any retries (up to 3 attempts).
+- Token use is not measured: the client does not expose it.
+- 'Unsupported' counts any field the user did not state. The prompt tells the model never to guess, so inferring `WGS84` from 'N' and 'E' counts against it.
+- Text is compared ignoring case; a changed point ID (for example `P91` for `P-91`) is an error; numbers and times are compared by value.
+- Cases are in `tests/fixtures/extraction_cases.json`; the raw per-call log is next to this file.
