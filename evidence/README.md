@@ -54,7 +54,7 @@ To reproduce:
 1. Open the notebook in JupyterLab on BITS Prayogshala (Linux, Python 3.11 or newer).
 2. The backend compares times in India time (`Asia/Kolkata`) whatever the machine's own time zone is, so nothing needs setting. To use another zone, set `SURVEY_TIMEZONE` before starting.
 3. Run the cells from the top to the bottom. Section 1 clones the group repository (the `assignment-1` tag if it exists, else `main`) into your home folder, and section 2 installs the pinned libraries (fastapi, uvicorn, httpx2, pytest).
-4. The notebook writes everything it prints to `~/backend_evidence_transcript.txt`.
+4. The notebook writes everything it prints to `~/backend_evidence_transcript.txt`. In Google Colab only, the last cell (section 29) also copies that transcript, the server log and the offline evaluation output into `My Drive/survey_validation_evidence/<date_time>/` after a Google login popup. On the lab machine it prints "skipped" and does nothing.
 5. To run the same things by hand, use the commands in the main `README.md`: `python -m src.api.main --port 8000` for the backend and `python -m pytest -q tests/backend` for the 149 backend tests.
 
 Screenshots of a run are added to this folder as `backend_01_...`, `backend_02_...` and so on. The planned names and which ones to take are in "Screenshots to capture on BITS Prayogshala" below; add each file to a table when it exists.
@@ -69,7 +69,7 @@ Take them from the **final** commit or the `assignment-1` tag, not from a branch
 
 ### Backend notebook (Dayashri): take these during the practice run of the video
 
-Every section here is already in the video run order (`docs/member3/video_script.md`), so no extra cell has to be run.
+Every section here is already in the demo run order, so no extra cell has to be run.
 
 | File | Notebook section | What must be visible | Take? |
 |---|---|---|---|
