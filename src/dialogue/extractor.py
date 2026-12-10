@@ -6,7 +6,7 @@ With LLM_PROVIDER=fake, a simple regex extractor is used so tests run offline.
 
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from src.dialogue import llm
 
@@ -96,8 +96,9 @@ def _fake_extract(text: str, now: datetime) -> dict:
         f["utm_zone"] = int(m.group(1))
     if "elevation" not in f and (m := re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)\s*m\.?\s*", t, re.I)):
         f["elevation"] = m.group(1)
-    if m := re.search(r"(\d{1,2}):(\d{2})\s*(?:today)?", t):
-        f["observed_at"] = now.replace(hour=int(m.group(1)), minute=int(m.group(2)),
+    if m := re.search(r"(\d{1,2}):(\d{2})\s*(?:today|yesterday)?", t):
+        day = now - timedelta(days=1) if "yesterday" in low else now
+        f["observed_at"] = day.replace(hour=int(m.group(1)), minute=int(m.group(2)),
                                        second=0, microsecond=0).strftime("%Y-%m-%dT%H:%M:%S")
     if pid and re.search(r"\b(submit|record|point)\b", low) and "why" not in low \
             and "show" not in low and "reject" not in low and "approve" not in low:
