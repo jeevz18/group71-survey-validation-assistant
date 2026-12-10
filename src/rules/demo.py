@@ -1,5 +1,5 @@
 """
-Module 2 - quick demo for the video.
+Data and rules - quick demo for the video.
 
 Run:   python -m src.rules.demo
 

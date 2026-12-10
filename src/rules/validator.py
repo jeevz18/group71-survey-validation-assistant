@@ -1,10 +1,10 @@
 """
-Module 2 - Rule engine for survey field records.
+Data and rules - Rule engine for survey field records.
 
 Main entry point:  validate_record(record) -> result dict
 
 The rule engine is deterministic: the same record always gives the same
-result. The LLM (Module 1) never decides whether a record is valid; it
+result. The LLM never decides whether a record is valid; it
 only turns the user's words into a record and calls this function.
 
 Result format:
@@ -23,6 +23,7 @@ status "ERROR" (rule DATABASE_UNAVAILABLE) and nothing is accepted.
 import sqlite3
 from datetime import datetime
 
+from src import clock
 from src.data import db
 from src.rules import config
 
@@ -53,8 +54,8 @@ def _to_number(value):
 
 def _parse_timestamp(value):
     """
-    Return a naive local datetime, or None if the text is not an ISO timestamp.
-    Times with a timezone (e.g. '+05:30' or 'Z') are converted to local time,
+    Return a naive datetime in the survey time zone, or None if the text is not an ISO timestamp.
+    Times with a timezone (e.g. '+05:30' or 'Z') are converted to the survey time zone,
     so they can be compared with 'now' and the project dates.
     """
     if isinstance(value, datetime):
@@ -65,7 +66,7 @@ def _parse_timestamp(value):
         except (TypeError, ValueError):
             return None
     if parsed.tzinfo is not None:
-        parsed = parsed.astimezone().replace(tzinfo=None)
+        parsed = parsed.astimezone(clock.TIMEZONE).replace(tzinfo=None)
     return parsed
 
 
@@ -275,7 +276,7 @@ def validate_record(record, db_path=None, now=None):
     db_path : optional path to the SQLite database (tests use a temp DB)
     now     : optional 'current time' (tests fix it so results are repeatable)
     """
-    now = now or datetime.now()
+    now = now or clock.now()
     record = normalise_record(record)
     try:
         return _run_rules(record, db_path, now)

@@ -1,5 +1,5 @@
 """
-Module 2 - Export the synthetic source data as CSV files.
+Data and rules - Export the synthetic source data as CSV files.
 
 Run:   python -m src.data.seed          (build the database first)
        python -m src.data.export_csv    (writes data/source_data/*.csv)

@@ -1,4 +1,4 @@
-"""Module 3 - reviewer actions: approve, hold or reject a point sent for review."""
+"""Backend - reviewer actions: approve, hold or reject a point sent for review."""
 
 from src.data import db
 from src.rules import config
@@ -30,6 +30,21 @@ def _accepted_flags(point_id, db_path):
     except db.DatabaseUnavailable:
         return []  # update_status reports the outage
     return sorted({row["rule"] for row in log if row["status"] == config.STATUS_PENDING_APPROVAL})
+
+def _not_waiting(point_id, status):
+    """One wording for a point that is no longer open to a decision."""
+    return f"{point_id} is not waiting for review (status {status})."
+
+
+def _why_not_updated(point_id, db_path):
+    """The update did not apply: say so if another reviewer decided first, else the generic reason."""
+    try:
+        point = db.get_point(point_id, db_path=db_path)
+    except db.DatabaseUnavailable:
+        point = None
+    if point and point["status"] not in REVIEWABLE:
+        return _not_waiting(point_id, point["status"])
+    return f"The status of {point_id} could not be updated."
 
 def _decide(point_id, new_status, note, db_path):
     """Move a reviewable point to new_status. SUCCESS only if the update is confirmed."""

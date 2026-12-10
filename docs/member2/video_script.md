@@ -18,7 +18,7 @@
    Delete `data\survey.db` if it exists, so the seed step starts fresh.
 2. Open these windows, in this order:
    - Browser: the GitHub repository page (https://github.com/jeevz18/group71-survey-validation-assistant).
-   - PDF viewer: `docs\M2_DESIGN.pdf` at **Figure 1** (architecture).
+   - PDF viewer: `docs\DESIGN.pdf` at **Figure 1** (architecture).
    - VS Code with tabs: `src/data/schema.sql`, `src/rules/config.py`, `src/rules/validator.py`.
    - The terminal, font enlarged (Ctrl + mouse wheel).
 3. Close email, chat and notifications. Do one practice run of the three commands.
@@ -38,7 +38,7 @@
 > Our objectives are measurable: every planted test case gives the expected result, every rule is tested, missing information is asked for instead of rejected, and the bot **never reports a record as saved unless it really was**. We use only synthetic data."
 
 ## 0:55 – Architecture and technology stack (50 s)
-*Screen: `M2_DESIGN.pdf`, Figure 1. Point at each box as you name it.*
+*Screen: `DESIGN.pdf`, Figure 1. Point at each box as you name it.*
 
 > "Here is the architecture. It has four layers, one per team member.
 > The surveyor chats in a **Streamlit** web interface, built by Spoorthy.

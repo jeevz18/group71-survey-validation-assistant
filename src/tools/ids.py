@@ -1,4 +1,4 @@
-"""Module 3 - point ID cleanup shared by every action that takes an ID."""
+"""Backend - point ID cleanup shared by every action that takes an ID."""
 
 
 def clean_point_id(point_id):

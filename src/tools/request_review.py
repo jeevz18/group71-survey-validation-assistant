@@ -1,4 +1,4 @@
-"""Module 3 - request_review action: send a flagged record to a reviewer."""
+"""Backend - request_review action: send a flagged record to a reviewer."""
 
 from src.data import db
 from src.rules import config

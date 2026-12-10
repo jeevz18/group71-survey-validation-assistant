@@ -1,4 +1,4 @@
-"""Module 3 - the one reply shape every action returns."""
+"""Backend - the one reply shape every action returns."""
 
 from dataclasses import dataclass, field
 from typing import Any, Optional

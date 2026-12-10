@@ -1,4 +1,4 @@
-"""Module 3 - validate action: check a record with the rule engine, write
+"""Backend - validate action: check a record with the rule engine, write
 nothing."""
 
 from src.rules import config

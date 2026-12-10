@@ -1,5 +1,5 @@
 """
-Module 3 - startup: seed the database if it is missing, then serve the API.
+Backend - startup: seed the database if it is missing, then serve the API.
 
 Run:   python -m src.api.main [--host 127.0.0.1] [--port 8000]
 
@@ -28,7 +28,7 @@ def ensure_database(db_path=None):
     if path.exists():
         return False
     try:
-        seed.build_database(str(path), write_fixtures=False)  # don't touch M2's fixtures
+        seed.build_database(str(path), write_fixtures=False)  # don't touch the rule engine's fixtures
     except db.DatabaseUnavailable as exc:
         log.warning("could not seed the database: %s", exc)  # keep serving: replies say FAILED
         return False
