@@ -21,7 +21,7 @@ We declare that the identified contributions are accurate, code and evaluation e
 
 | Member | Registration No. | Owned source files / tasks | Commit IDs / evidence | Signature / date |
 |---|---|---|---|---|
-| 1 | 2025AA05572 | `src/dialogue/`, `tests/test_dialogue.py`, `.env.example`, Prayogshala screenshots (`evidence/app_01` to `app_07`) | see the matrix above | **[TO FILL: signature / date]** |
-| 2 | 2025AA05523 | `src/data/`, `src/rules/`, `tests/test_rules.py`, `tests/fixtures/`; coordinator: repository, final report and submission | see the matrix above | **[TO FILL: signature / date]** |
+| 1 | 2025AA05572 | `src/dialogue/`, `tests/test_dialogue.py`, `.env.example`, Prayogshala screenshots (`evidence/app_01` to `app_07`) | see the matrix above | Sai Kumar T S, 11 Dec 2026 |
+| 2 | 2025AA05523 | `src/data/`, `src/rules/`, `tests/test_rules.py`, `tests/fixtures/`; coordinator: repository, final report and submission | see the matrix above | Jeevitha A, 11 Dec 2026 |
 | 3 | 2025AA05351 | `src/api/app.py`, `src/api/main.py`, `src/tools/`, `tests/backend/`, `src/clock.py`, `tests/test_clock.py`, `src/evaluation/`, `tests/test_extraction_eval.py` | see the matrix above | Dayashri D, 10 Dec 2026 |
-| 4 | 2025AB05027 | `src/ui/`, `src/api/client.py`, `tests/test_e2e_*.py` | see the matrix above | **[TO FILL: signature / date]** |
+| 4 | 2025AB05027 | `src/ui/`, `src/api/client.py`, `tests/test_e2e_*.py` | see the matrix above | Spoorthy N Kumar, 11 Dec 2026 |

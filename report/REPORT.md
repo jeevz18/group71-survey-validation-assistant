@@ -10,8 +10,7 @@ HOW TO BUILD THE PDF  (output name: Group_71_A1_PhaseI_Report.pdf, saved in repo
   If the automatic print fails, open report/report.html in the browser and print it to PDF.
 
 BEFORE BUILDING, search this file for "TO FILL" and fill every one (they show in bold):
-  - Stream link, video timestamps (mm:ss) for all four members, signatures and dates
-  - Sai Kumar T S: his own AI-assistance line, and confirm or replace the challenge in section 6.1
+  - Stream link and video timestamps (mm:ss) for all four members (signatures done 11 Dec)
   - Prayogshala screenshots: seed, rules demo, pytest (231 passed), Streamlit overview. (The UC1-UC5, outage and API-log screenshots of section 6.5 are Sai's and already exist.)
   - (done 10 Dec) tests/test_e2e_ui_integration.py re-run with Streamlit 1.54.0: all 18 pass, 247 in the whole suite
   - Everyone: read section 8.8 and the two prompt lines added in src/dialogue/extractor.py (Sai owns that file)
@@ -706,7 +705,7 @@ Each member explains their own module. Repository evidence for each member is in
 
 **Design choice.** The language model only extracts. The manager never touches the database or the rules, so the chat cannot approve a record by itself.
 
-**Technical challenge and solution (draft).** *Challenge:* real chat answers are short fragments such as "912.4 m.", and a hosted model call sometimes fails. *Solution:* the prompt treats a bare number as the elevation of the record in progress, so the user is not asked again; transient model errors are retried, and if the model is still unavailable the bot replies `FAILED` and saves nothing. A lookup during a database outage is reported as `FAILED`, not as "not found". **[TO FILL: Sai: confirm this challenge or replace it with your own]**
+**Technical challenge and solution.** *Challenge:* real chat answers are short fragments such as "912.4 m.", and a hosted model call sometimes fails. *Solution:* the prompt treats a bare number as the elevation of the record in progress, so the user is not asked again; transient model errors are retried, and if the model is still unavailable the bot replies `FAILED` and saves nothing. A lookup during a database outage is reported as `FAILED`, not as "not found".
 
 **Tests:** 14 in `tests/test_dialogue.py`, run against the real FastAPI application and a temporary database. The clarification question and the context memory (UC2: the bot asks only for the elevation and keeps the rest of the record) are shown in his own Prayogshala screenshots in section 6.5.
 
@@ -1039,10 +1038,10 @@ We declare that the identified contributions are accurate, code and evaluation e
 
 | Member | Registration No. | Owned source files / tasks | Commit IDs / evidence | Signature / date |
 |---|---|---|---|---|
-| 1 | 2025AA05572 | `src/dialogue/`, `tests/test_dialogue.py`, `.env.example`, Prayogshala screenshots (`evidence/app_01` to `app_07`) | see section 10.1 | **[TO FILL: signature / date]** |
-| 2 | 2025AA05523 | `src/data/`, `src/rules/`, `tests/test_rules.py`, `tests/fixtures/`; coordinator: repository, final report and submission | see section 10.1 | **[TO FILL: signature / date]** |
+| 1 | 2025AA05572 | `src/dialogue/`, `tests/test_dialogue.py`, `.env.example`, Prayogshala screenshots (`evidence/app_01` to `app_07`) | see section 10.1 | Sai Kumar T S, 11 Dec 2026 |
+| 2 | 2025AA05523 | `src/data/`, `src/rules/`, `tests/test_rules.py`, `tests/fixtures/`; coordinator: repository, final report and submission | see section 10.1 | Jeevitha A, 11 Dec 2026 |
 | 3 | 2025AA05351 | `src/api/app.py`, `src/api/main.py`, `src/tools/`, `tests/backend/`, `src/clock.py`, `tests/test_clock.py`, `src/evaluation/`, `tests/test_extraction_eval.py` | see section 10.1 | Dayashri D, 10 Dec 2026 |
-| 4 | 2025AB05027 | `src/ui/`, `src/api/client.py`, `tests/test_e2e_*.py` | see section 10.1 | **[TO FILL: signature / date]** |
+| 4 | 2025AB05027 | `src/ui/`, `src/api/client.py`, `tests/test_e2e_*.py` | see section 10.1 | Spoorthy N Kumar, 11 Dec 2026 |
 
 *Table 22: the signed individual contribution declaration.*
 
@@ -1055,7 +1054,7 @@ We declare that the identified contributions are accurate, code and evaluation e
 
 AI coding assistants were used in this project. Each member's disclosure is below. Every member reviewed, ran and tested the code credited to them and can explain it.
 
-- **Sai Kumar T S:** **[TO FILL: Sai's own line: which tool, and what it was used for]**
+- **Sai Kumar T S:** ChatGPT was used to help write the extraction prompt and the dialogue tests.
 - **Jeevitha A:** an AI coding assistant (Claude) was used to help write and debug parts of the rule engine code, tests and the design document.
 - **Dayashri D:** an AI coding assistant was used to help write, test and document the backend (`src/api`, `src/tools`, `tests/backend`).
 - **Spoorthy N Kumar:** AI assistance was used to help implement and test the Streamlit UI, UTM parsing and validation coverage, the integration tests and the report-section draft.
