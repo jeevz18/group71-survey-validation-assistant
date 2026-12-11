@@ -13,7 +13,7 @@ BEFORE BUILDING, search this file for "TO FILL" and fill every one (they show in
   - Stream link, video timestamps (mm:ss) for all four members, signatures and dates
   - Sai Kumar T S: his own AI-assistance line, and confirm or replace the challenge in section 6.1
   - Spoorthy N Kumar: GitHub profile link for the commits row
-  - Prayogshala screenshots: seed, rules demo, pytest (229 passed), Streamlit overview. (The UC1-UC5, outage and API-log screenshots of section 6.5 are Sai's and already exist.)
+  - Prayogshala screenshots: seed, rules demo, pytest (231 passed), Streamlit overview. (The UC1-UC5, outage and API-log screenshots of section 6.5 are Sai's and already exist.)
   - (done 10 Dec) tests/test_e2e_ui_integration.py re-run with Streamlit 1.54.0: all 18 pass, 247 in the whole suite
   - Everyone: read section 8.8 and the two prompt lines added in src/dialogue/extractor.py (Sai owns that file)
   - After the last merge: add the merge commit IDs, then tag the repository assignment-1
@@ -49,7 +49,7 @@ Field surveyors record survey points: an ID, a project, a point type, coordinate
 
 The surveyor types a record in plain language. A language model (Google Gemini, `gemini-3.5-flash-lite`) only turns the text into fields; it never decides whether a record is valid. Twelve deterministic rules over a SQLite database make that decision, so the same record always gets the same answer and every rejection names a rule and a reason. A FastAPI backend with 11 endpoints acts on the result and labels every outcome `SUCCESS`, `SIMULATED`, `PENDING APPROVAL` or `FAILED`; it reports `SUCCESS` only after the database confirms the write. A dialogue manager and a Streamlit chat page keep the conversation state, ask only for what is missing, explain why a record was flagged, and route flagged records to a reviewer.
 
-Phase I runs locally on synthetic data. All 14 planted test cases give the expected result, the 229 automated tests pass, and no test found a reply that said "saved" without a confirmed write. The real language model was also measured on 34 test messages: 94 of 102 answers were exactly right with the first prompt and 101 of 102 after a two-line fix that the measurement led to (the same messages were used for both, so the second figure is optimistic; section 8.8). A repeat of the fixed prompt on BITS Prayogshala got 102 of 102. The system does not convert coordinate systems, draw maps or read documents; these and the other limitations are listed in section 9.
+Phase I runs locally on synthetic data. All 14 planted test cases give the expected result, the 231 automated tests pass, and no test found a reply that said "saved" without a confirmed write. The real language model was also measured on 34 test messages: 94 of 102 answers were exactly right with the first prompt and 101 of 102 after a two-line fix that the measurement led to (the same messages were used for both, so the second figure is optimistic; section 8.8). A repeat of the fixed prompt on BITS Prayogshala got 102 of 102. The system does not convert coordinate systems, draw maps or read documents; these and the other limitations are listed in section 9.
 
 ## 2. Approved problem and five use cases
 
@@ -127,7 +127,7 @@ Responsibilities of the other modules:
 | Clarification | missing information is asked for, not rejected | every incomplete record gives `NEEDS_INFO` with the field names | TC-03 and the multi-turn test | met |
 | Extraction accuracy (real model) | a wrong or invented field would corrupt a record | no wrong or invented field | `python -m src.evaluation.extraction_eval --provider gemini --repeats 3 --pace 5` on 34 messages (section 10) | original prompt: 94 of 102 exactly right, 3 wrong values, 4 invented fields; after a two-line prompt fix: 101 of 102 (the one miss was an HTTP 503 from the service); the same prompt on BITS Prayogshala: 102 of 102, no failed call |
 | Validation time | validation must not slow the chat | under 50 ms per record | average of 10 runs over the 14 planted cases | 1.8 ms (development laptop, rule engine report) |
-| Automated tests | the build must stay green | all pass | `python -m pytest -q tests --ignore=tests/test_e2e_ui_integration.py` | 229 of 229 |
+| Automated tests | the build must stay green | all pass | `python -m pytest -q tests --ignore=tests/test_e2e_ui_integration.py` | 231 of 231 |
 
 *Table 4: the metrics, why each was chosen, how each is measured and the result. Validation time was measured by Jeevitha on a development laptop.*
 
@@ -670,7 +670,7 @@ Dialogue and interface:
 | Libraries | fastapi 0.165.1, uvicorn 0.55.0, httpx2 2.18.0, pytest 9.2.0, streamlit 1.54.0 (`requirements.txt`); SQLite from the Python standard library |
 | Python | 3.14.6 on macOS; 3.12.3 and 3.13.9 on Linux (BITS Prayogshala) |
 | Data | synthetic, generated with a fixed random seed by `python -m src.data.seed`: 2 projects, 31 valid points, 3 example problem points, 14 planted test cases |
-| Test workload | the 229 automated tests, the 14 planted cases in `tests/fixtures/test_cases.json`, the five use cases, and 34 extraction messages in `tests/fixtures/extraction_cases.json` (3 repeats each) |
+| Test workload | the 231 automated tests, the 14 planted cases in `tests/fixtures/test_cases.json`, the five use cases, and 34 extraction messages in `tests/fixtures/extraction_cases.json` (3 repeats each) |
 | Model measurement | `python -m src.evaluation.extraction_eval`: intent, field recall and precision, invented fields, repeatability and latency per call; raw logs in `evidence/extraction_eval/`. Token use is not measured. |
 | Measurement | tests with `pytest`; rule accuracy with `python -m src.rules.demo`; validation time as the average of 10 runs over the 14 planted cases |
 
@@ -683,7 +683,7 @@ python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m src.api.main --port 8000                 # terminal 1: the backend (seeds the database if missing)
 LLM_PROVIDER=fake python -m streamlit run src/ui/app.py   # terminal 2: the chat page, offline extractor
-python -m pytest -q tests --ignore=tests/test_e2e_ui_integration.py   # 229 passed
+python -m pytest -q tests --ignore=tests/test_e2e_ui_integration.py   # 231 passed
 ```
 
 Set `GEMINI_API_KEY` in `.env` and omit `LLM_PROVIDER=fake` to use Gemini. Every environment variable is listed in `README.md`, section 8.
@@ -760,7 +760,7 @@ POST /submit  P-91                    -> label FAILED,    "P-91 could not be che
 
 **Technical challenge and solution.** *Challenge:* the validator checked that a UTM zone was in the range 1 to 60 but did not compare it with the project's configured zone, so a PRJ-02 record in zone 44 was accepted although the project uses zone 43. *Solution:* the project consistency check now compares the submitted zone with the project zone and returns `COORD_SYSTEM_MISMATCH`. A regression test and a Streamlit-to-API scenario confirm that the record is flagged and not saved. The offline extractor was also extended to parse easting, northing and zone, so UTM chat tests run without an external model.
 
-**Tests:** 12 service tests and 18 integration tests (Streamlit `AppTest`, real routes, a temporary database). The integration tests need Streamlit and are not part of the 229 count. All 18 pass; together with the rest the whole suite is 247 passed (Streamlit 1.54.0).
+**Tests:** 12 service tests and 18 integration tests (Streamlit `AppTest`, real routes, a temporary database). The integration tests need Streamlit and are not part of the 231 count. All 18 pass; together with the rest the whole suite is 249 passed (Streamlit 1.54.0).
 
 ### 6.5 Screenshots of the running application
 
@@ -790,7 +790,7 @@ The screenshots below were captured by Sai Kumar T S in one session on BITS Pray
 
 *Figure 14: The backend's request log for the same session: one line per request with the endpoint, the status and the label (`label=None` when no action was taken).*
 
-Screenshots still to add from BITS Prayogshala: **[TO FILL: the Streamlit overview with the persona section; pytest showing 229 passed; the check-only exchange in section 7]**
+Screenshots still to add from BITS Prayogshala: **[TO FILL: the Streamlit overview with the persona section; pytest showing 231 passed; the check-only exchange in section 7]**
 
 <div style="page-break-after: always;"></div>
 
@@ -865,8 +865,8 @@ These transcripts were produced by running the real dialogue manager against the
 |---|---|---|
 | Rule engine | `python -m pytest -q tests/test_rules.py` | 31 |
 | Backend | `python -m pytest -q tests/backend` | 149 |
-| Dialogue, UI service, clock and extraction-evaluation scoring | the remaining files in `tests/` | 49 |
-| Whole suite | the command above | 229 |
+| Dialogue, UI service, clock and extraction-evaluation scoring | the remaining files in `tests/` | 51 |
+| Whole suite | the command above | 231 |
 
 *Table 13: automated tests and results. The Streamlit integration tests are counted separately (section 6.4).*
 
@@ -932,7 +932,7 @@ Fourteen planted cases each carry one deliberate error (or none) and a known exp
 | Check | Result | How measured |
 |---|---|---|
 | Backend tests | **149 / 149 passed** | `pytest -v tests/backend` |
-| Whole repository tests | **229 / 229 passed** (the rule engine has 31), excluding the Streamlit UI tests, which need Streamlit installed | `pytest -q tests --ignore=tests/test_e2e_ui_integration.py` |
+| Whole repository tests | **231 / 231 passed** (the rule engine has 31), excluding the Streamlit UI tests, which need Streamlit installed | `pytest -q tests --ignore=tests/test_e2e_ui_integration.py` |
 | Endpoints | **11**, all replying in one shape, errors included | `tests/backend/test_backend_contract.py` |
 | False success (a failed write reported as saved) | **0 cases**; removing the safeguard on purpose makes 4 tests fail | forced-failure tests and a deliberate break |
 | Bad data reaching ACCEPTED through a reviewer | **0 cases**: a flagged record with no project, an unreadable number and an unknown project are refused with FAILED; a readable flagged record still goes through | `tests/backend/test_backend_request_review.py`, `tests/backend/test_backend_review.py` and a live run |

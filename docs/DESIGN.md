@@ -74,7 +74,7 @@ Figures and tables are numbered by part: Figure 3.2 is the second figure of part
 | No false success | 0 replies say "saved" without a confirmed write | forced-failure tests in `tests/backend/`; removing the safeguard makes 4 tests fail | 0 |
 | Response time | under 50 ms per validation | average of 10 runs over the 14 planted cases | 1.8 ms (development laptop) |
 | Failure recovery | a database outage gives `FAILED` and saves nothing; the next request works after a restart | `SURVEY_FORCE_DB_FAILURE=1` demo and tests | met |
-| Reproducibility | the same data and results on any machine | seed 42, fixed test clock, pinned libraries in `requirements.txt` | 229 of 229 tests pass (without the Streamlit integration tests) |
+| Reproducibility | the same data and results on any machine | seed 42, fixed test clock, pinned libraries in `requirements.txt` | 231 of 231 tests pass (without the Streamlit integration tests) |
 
 *Table 1.3: Quality targets and how each is measured. The full metric list is in `README.md`, section 3.*
 
@@ -1099,7 +1099,7 @@ The backend returns `SUCCESS`, `SIMULATED`, `PENDING APPROVAL` or `FAILED` (sect
 
 - `tests/test_dialogue.py` (14 tests) runs offline with the fake provider and the API test client.
 - `tests/test_extraction_eval.py` (10 tests) and `src/evaluation/` score the extractor against 34 labelled messages. The offline extractor gets 23 of 34 exactly right and the right intent in 29 of 34. Gemini, over 102 calls, got 94 exactly right with the original prompt (3 wrong values, 4 invented fields) and 101 of 102 after a two-line prompt fix (0 wrong, 0 invented, 1 failed call from an HTTP 503). The same prompt on BITS Prayogshala (Linux, Python 3.13.9) got all 102 exactly right, with no wrong or invented field and no failed call. The runs are in `evidence/extraction_eval/`.
-- The whole suite is 229 tests without the Streamlit integration tests and 247 with them (`README.md`, section 10).
+- The whole suite is 231 tests without the Streamlit integration tests and 249 with them (`README.md`, section 10).
 - Live checks with the real model on BITS Prayogshala: use cases UC1 to UC5, a backend outage and recovery; the screenshots are `evidence/app_01_*.png` to `evidence/app_07_*.png`.
 
 ### 5.9 Limitations and future work

@@ -27,7 +27,8 @@ Notes:
 
 - File 05 is the chat client reporting that it cannot reach the backend (message from `src/api/client.py`). A database outage inside the backend (`SURVEY_FORCE_DB_FAILURE=1`) is a different case and is covered by the backend notebook below.
 - File 02 uses P-97 for the boundary example; the use-case table in the main `README.md` and the backend notebook use P-95. The behaviour is the same.
-- File 07 predates the current suite of 229 tests (see the main `README.md`, section 10).
+- File 07 predates the current suite of 231 tests (see the main `README.md`, section 10).
+- The backend screenshots that show `229 passed` (files 02 and 13) were taken before 11 Dec 2026, when two time-zone tests were added to `tests/test_clock.py` (now 5 tests, and they also run on Windows). The same command now reports `231 passed`.
 - Log lines in file 06 match the chat screenshots in the same session, in order: P-91, P-90 (twice), P-97 (twice), the P71 search, the P-81 log, P-96, then `request-review`.
 
 ## Backend (`backend_`)
