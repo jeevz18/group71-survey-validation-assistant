@@ -382,4 +382,4 @@ requirements.txt, .env.example
 
 AI coding assistants were used in this project. The disclosure is in section 12 of the report (`report/REPORT.md`) and is covered by the declaration in `CONTRIBUTIONS.md`. At run time the system calls the Gemini API only to extract fields from the user's text (section 11).
 
-Sources: FastAPI (https://fastapi.tiangolo.com), Streamlit (https://streamlit.io), SQLite (https://sqlite.org), Google Gemini API (https://ai.google.dev). All survey data in this repository is invented for the project.
+Sources: FastAPI (https://fastapi.tiangolo.com), Streamlit (https://streamlit.io), SQLite (https://sqlite.org), Google Gemini API (https://ai.google.dev/gemini-api/docs). All survey data in this repository is invented for the project.

@@ -1041,7 +1041,7 @@ What it found:
 
 **The fix.** Two lines were added to the prompt: the format of a point ID (`P-91`; "p 95" must be written `P-95`), and that `coord_system` is set only when the user names it. A rule in the rule engine that checks the ID pattern would be a stronger defence, because it does not depend on the model. It is left for Phase II, because it adds a thirteenth rule and its tests.
 
-**Limits of this evidence.** The same 34 messages found the problems and then confirmed the fix, so the "after" figures are optimistic: they show that these defects are gone, not what a new set of messages would score. The sample is small, one model, one afternoon, and the messages were written by the team, not by surveyors. Latency is the whole call as the chat sees it, including retries that the client does not log. Token use is not measured. The laptop runs used commit `205442c` plus the then-uncommitted evaluation files; the BITS Prayogshala runs (Linux, Python 3.13.9, run ids `lab-offline` and `lab-gemini-3x`) used commits `418ecc5` and `b125858`. Reproduce with `python -m src.evaluation.extraction_eval --provider gemini --repeats 3 --pace 5` (about 16 minutes; needs `GEMINI_API_KEY`).
+**Limits of this evidence.** The same 34 messages found the problems and then confirmed the fix, so the "after" figures are optimistic: they show that these defects are gone, not what a new set of messages would score. The sample is small, one model, one afternoon, and the messages were written by the team, not by surveyors. Latency is the whole call as the chat sees it, including retries that the client does not log. Token use is not measured. The laptop runs used a local commit, `205442c`, plus the then-uncommitted evaluation files; that commit was never pushed, so it is not in the repository's history (the evaluation code first appears in the repository in commit `418ecc5`); the BITS Prayogshala runs (Linux, Python 3.13.9, run ids `lab-offline` and `lab-gemini-3x`) used commits `418ecc5` and `b125858`. Reproduce with `python -m src.evaluation.extraction_eval --provider gemini --repeats 3 --pace 5` (about 16 minutes; needs `GEMINI_API_KEY`).
 
 ## 9. Limitations
 
@@ -1120,5 +1120,5 @@ AI coding assistants were used in this project. Each member's disclosure is belo
 7. Python documentation: `datetime.fromisoformat`. https://docs.python.org/3/library/datetime.html
 8. Python documentation: `zoneinfo`, IANA time zone support. https://docs.python.org/3/library/zoneinfo.html
 9. pytest documentation. https://docs.pytest.org/
-10. Google Gemini API documentation. https://ai.google.dev
+10. Google Gemini API documentation. https://ai.google.dev/gemini-api/docs
 11. EPSG:4326 (WGS 84) and EPSG:32643 (WGS 84 / UTM zone 43N). https://epsg.io/4326, https://epsg.io/32643

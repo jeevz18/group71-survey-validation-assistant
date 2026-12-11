@@ -64,7 +64,8 @@ pre { background: #f6f8fa; border: 1px solid #e1e4e8; padding: 8px; font-size: 8
       white-space: pre-wrap; word-wrap: break-word; }
 pre code { background: none; padding: 0; }
 pre.mermaid { background: none; border: none; text-align: center; break-inside: avoid; }
-pre.mermaid svg { max-width: 100% !important; height: auto; }
+pre.mermaid svg { max-width: 100% !important; max-height: 215mm; height: auto; }
+pre.mermaid + p { break-before: avoid; }
 img { max-width: 100%; display: block; margin: 8px auto; border: 1px solid #ddd;
       break-inside: avoid; }
 p > em:only-child { color: #444; }
@@ -114,7 +115,7 @@ def to_html(md_text: str) -> str:
     body = re.sub(r"(\[TO FILL[^\]]*\])", r'<span class="todo">\1</span>', body)
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Group_71_A1_PhaseI_Report</title>
+<title>Geospatial Land-Survey Field-Record Validation Assistant: Group 71, Assignment 1 Phase I Report</title>
 <style>{CSS}</style>
 <script src="{MERMAID_JS}"></script>
 </head><body>
@@ -123,8 +124,7 @@ def to_html(md_text: str) -> str:
   mermaid.initialize({{ startOnLoad: false, theme: "default", securityLevel: "loose",
                         flowchart: {{ useMaxWidth: true }} }});
   mermaid.run({{ querySelector: "pre.mermaid" }})
-    .then(() => {{ document.title = "MERMAID_DONE"; }})
-    .catch(e => {{ document.title = "MERMAID_ERROR"; console.error(e); }});
+    .catch(e => {{ console.error(e); }});
 </script>
 </body></html>
 """
