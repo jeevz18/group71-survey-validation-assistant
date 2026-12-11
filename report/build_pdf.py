@@ -69,6 +69,7 @@ img { max-width: 100%; display: block; margin: 8px auto; border: 1px solid #ddd;
       break-inside: avoid; }
 p > em:only-child { color: #444; }
 a { color: #2f5496; word-break: break-all; }
+p, li { overflow-wrap: anywhere; }
 .toc { border: 1px solid #b4c6e7; padding: 6px 14px; margin: 10px 0 18px; font-size: 10pt; }
 .toc ul { list-style: none; padding-left: 14px; }
 .todo { background: #fff2cc; }
