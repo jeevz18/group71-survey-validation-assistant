@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 
 from src.dialogue import llm
 
-INTENTS = ["record", "lookup", "why_flagged", "send_for_review",
+INTENTS = ["record", "check_only", "lookup", "why_flagged", "send_for_review",
            "review_approve", "review_reject", "review_hold", "out_of_scope"]
 FIELDS = ["point_id", "project_id", "point_type", "coord_system", "lat", "lon",
           "easting", "northing", "utm_zone", "elevation", "observed_at",
@@ -26,11 +26,15 @@ Reply with ONE JSON object only, in this shape:
 Field names (exact): %s.
 Rules:
 - Include ONLY values the user stated. Never guess or invent a value. Omit unknown fields.
-- point_type is one of control, boundary, topo. coord_system is WGS84 or UTM.
+- point_type is one of control, boundary, topo. coord_system is WGS84 or UTM, and is set ONLY if the user names it. Latitude and longitude, or the letters N and E, do not count as naming it.
+- Point IDs look like P-91: a capital P, a hyphen, then the number. Write "p 95", "P95" or "point 95" as P-95. This applies to point_id and to point_ref.
 - lat, lon, easting, northing, utm_zone, elevation are numbers (no units). A message that is only a number, optionally with a unit (for example "912.4 m"), is intent "record" with elevation set to that number.
 - observed_at is ISO 8601 like 2026-12-05T10:32:00. Convert "today", "yesterday" etc. using the
   current date and time given below. If the user gives a time but no date, assume today.
-- intent "record": the user submits, corrects or supplies record data.
+- intent "record": the user submits, corrects or supplies record data, or asks to save or submit 
+   the record being discussed (then fields may be empty).
+  "check_only": the user wants a record checked WITHOUT saving it ("just check", "do not save", 
+  "dry run"); put any record data they give in fields.
   "lookup": show/find a saved point. "why_flagged": asks why a point was flagged.
   "send_for_review": asks to send the flagged record to a reviewer for approval.
   "review_approve"/"review_reject"/"review_hold": a reviewer decision on a point.
@@ -63,6 +67,10 @@ def _parse(raw: str) -> dict:
 
 
 # ---- offline stand-in used only for tests ----------------------------------
+
+CHECK_ONLY = re.compile(r"\b(just check|only check|check only|do not save|don't save|dont save|"
+                        r"without saving|dry run|validate only|test only)\b")
+SAVE_IT = re.compile(r"(?:yes[, ]+)?(?:please\s+)?(?:save|submit)(?:\s+(?:it|this|that))?\s*[.!]?\s*")
 
 def _fake_extract(text: str, now: datetime) -> dict:
     t = text.strip()
@@ -105,7 +113,11 @@ def _fake_extract(text: str, now: datetime) -> dict:
         f["point_id"] = pid
 
     ref = pid
-    if "why" in low and "flag" in low:
+    if CHECK_ONLY.search(low):
+        intent = "check_only"
+    elif SAVE_IT.fullmatch(low):
+        intent = "record"
+    elif "why" in low and "flag" in low:
         intent = "why_flagged"
     elif re.search(r"\b(show|find|lookup|look up)\b", low):
         intent = "lookup"

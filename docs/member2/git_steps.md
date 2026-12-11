@@ -26,14 +26,14 @@ gh api -X PUT repos/jeevz18/group71-survey-validation-assistant/collaborators/<u
 Then send them the repository link and the handover documents. Collaborators get write access, so Sai can merge pull requests and create the tag. Only you can invite people or change the repository's settings.
 
 ## 2. Reviewing changes to your module
-Sai (coordinator) merges pull requests. If a pull request touches `src/data/`, `src/rules/`, `tests/test_m2_rules.py` or `tests/fixtures/`, check it first and confirm that `pytest -v tests/test_m2_rules.py` still passes.
+Sai (coordinator) merges pull requests. If a pull request touches `src/data/`, `src/rules/`, `tests/test_rules.py` or `tests/fixtures/`, check it first and confirm that `pytest -v tests/test_rules.py` still passes.
 
 ## 3. When you change your own module later
 ```bash
 git checkout main
 git pull
 git checkout -b jeevitha-<short-description>
-# edit, then run: pytest -v tests/test_m2_rules.py
+# edit, then run: pytest -v tests/test_rules.py
 git add <files>
 git commit -m "Describe the change"
 git push -u origin jeevitha-<short-description>
@@ -41,7 +41,7 @@ git push -u origin jeevitha-<short-description>
 Then open a pull request and ask Sai to merge it.
 
 ## 4. Coordinator files (Sai adds these)
-`README.md`, `.env.example`, `CONTRIBUTIONS.md`, `STREAM_LINK.txt`, `report/Group_71_A1_PhaseI_Report.pdf`. Send Sai your README section for the data and rule engine (you can use `README_M2.md`).
+`README.md`, `.env.example`, `CONTRIBUTIONS.md`, `STREAM_LINK.txt`, `report/Group_71_A1_PhaseI_Report.pdf`. Send Sai your README section for the data and rule engine.
 
 ## 5. Final tag (Sai does this after everything is merged)
 ```bash

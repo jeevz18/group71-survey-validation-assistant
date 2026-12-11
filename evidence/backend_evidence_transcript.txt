@@ -1,0 +1,380 @@
+
+===== 0. Environment | 21:34:31 =====
+3.12.3 (main, Aug 14 2025, 17:47:21) [GCC 13.3.0]
+Linux-6.8.0-138-generic-x86_64-with-glibc2.39
+
+===== 1. Get the code (tag `assignment-1`, else `main`) | 21:34:34 =====
+Cloning into '/root/group71-survey-validation-assistant'...
+fatal: Remote branch assignment-1 not found in upstream origin
+Cloning into '/root/group71-survey-validation-assistant'...
+6440473
+6440473 Add new evidence images for user cases and backend validation
+
+===== 2. Install the backend libraries | 21:36:45 =====
+fastapi  0.165.1
+uvicorn  0.55.0
+httpx    0.28.1
+httpx2   2.18.0
+pytest   9.2.0
+
+===== 3. Tests | 21:36:56 =====
+........................................................................ [ 48%]
+........................................................................ [ 96%]
+.....                                                                    [100%]
+=============================== warnings summary ===============================
+../../usr/local/lib/python3.12/dist-packages/fastapi/telemetry/_api.py:10
+  /usr/local/lib/python3.12/dist-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+149 passed, 1 warning in 8.26s
+........................................................................ [ 31%]
+........................................................................ [ 62%]
+........................................................................ [ 94%]
+.............                                                            [100%]
+=============================== warnings summary ===============================
+../../usr/local/lib/python3.12/dist-packages/fastapi/telemetry/_api.py:10
+  /usr/local/lib/python3.12/dist-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+229 passed, 1 warning in 10.97s
+
+===== 4. Helpers for the live demo | 21:39:48 =====
+
+===== 5. Start the server: my files and my endpoints | 21:40:26 =====
+startup command: python -m src.api.main --port 40425
+2026-12-10 21:40:26,998 survey.api seeded a new database at /tmp/demo_backend.db
+INFO:     Started server process [551]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:40425 (Press CTRL+C to quit)
+INFO:     127.0.0.1:53550 - "GET /health HTTP/1.1" 200 OK
+
+{
+  "label": null,
+  "message": "Backend is up.",
+  "validation_status": null,
+  "missing_fields": []
+}
+my files and their lines:
+  138 src/api/app.py
+   56 src/api/main.py
+   20 src/clock.py
+   11 src/tools/ids.py
+   26 src/tools/labels.py
+   81 src/tools/lookup.py
+   59 src/tools/request_review.py
+   31 src/tools/result.py
+   98 src/tools/review.py
+   39 src/tools/reviewable.py
+   21 src/tools/simulate.py
+   27 src/tools/submit.py
+   29 src/tools/validate.py
+  636 total
+my endpoints:
+  POST  /approve
+  GET   /health
+  POST  /hold
+  GET   /points/{point_id}
+  GET   /points/{point_id}/log
+  POST  /reject
+  POST  /request-review
+  GET   /search
+  POST  /simulate
+  POST  /submit
+  POST  /validate
+
+===== 6. UC1: a complete valid record is saved | 21:40:58 =====
+{
+  "label": "SUCCESS",
+  "message": "P-93 passed all checks and was saved.",
+  "validation_status": "ACCEPTED",
+  "missing_fields": []
+}
+
+===== 7. UC2: P-90 without an elevation asks for it, saves nothing | 21:41:00 =====
+{
+  "label": null,
+  "message": "P-90 is missing: elevation.",
+  "validation_status": "NEEDS_INFO",
+  "missing_fields": [
+    "elevation"
+  ]
+}
+
+===== 8. UC2: P-90 with elevation 912.4: SUCCESS, saved | 21:41:06 =====
+{
+  "label": "SUCCESS",
+  "message": "P-90 passed all checks and was saved.",
+  "validation_status": "ACCEPTED",
+  "missing_fields": []
+}
+
+===== 9. UC3: P-95 outside the site is flagged, never saved | 21:41:08 =====
+{
+  "label": null,
+  "message": "P-95 was flagged: Point lies outside the site boundary of PRJ-01 (Synthetic Site A - Lake Boundary Survey).",
+  "validation_status": "FLAGGED",
+  "missing_fields": []
+}
+rules: ['OUTSIDE_SITE']
+
+===== 10. UC3: P-95 corrected: SUCCESS, saved | 21:41:10 =====
+{
+  "label": "SUCCESS",
+  "message": "P-95 passed all checks and was saved.",
+  "validation_status": "ACCEPTED",
+  "missing_fields": []
+}
+
+===== 11. UC4: fuzzy lookup of P71 finds P-71 | 21:41:13 =====
+{
+  "label": null,
+  "message": "Found P-71.",
+  "validation_status": null,
+  "missing_fields": []
+}
+found: ['P-71']
+
+===== 12. UC4: why was P-81 flagged (the reason comes from the log, not the LLM) | 21:41:17 =====
+P-81 log: Point lies outside the site boundary of PRJ-01 (Synthetic Site A - Lake Boundary Survey).
+rule: ['OUTSIDE_SITE']
+
+===== 13. Dry run: SIMULATED, and nothing is written | 21:41:19 =====
+{
+  "label": "SIMULATED",
+  "message": "P-94 passed all checks. Dry run only, so it would be saved.",
+  "validation_status": "ACCEPTED",
+  "missing_fields": []
+}
+afterwards: P-94 was not found.
+
+===== 14. UC5: P-96, elevation 12000, is flagged and never saved by submit | 21:41:21 =====
+{
+  "label": null,
+  "message": "P-96 was flagged: Elevation 12000 m is outside the plausible range -100.0 to 9000.0 m.",
+  "validation_status": "FLAGGED",
+  "missing_fields": []
+}
+rules: ['ELEVATION_RANGE']
+
+===== 15. UC5: send P-96 to a reviewer: PENDING APPROVAL | 21:41:24 =====
+{
+  "label": "PENDING APPROVAL",
+  "message": "P-96 was sent to a reviewer for approval.",
+  "validation_status": "FLAGGED",
+  "missing_fields": []
+}
+P-96 log: Elevation 12000 m is outside the plausible range -100.0 to 9000.0 m.
+
+===== 16. UC5: the reviewer rejects P-96, and the log now reads as history | 21:41:26 =====
+{
+  "label": "SUCCESS",
+  "message": "P-96 status changed to REJECTED.",
+  "validation_status": null,
+  "missing_fields": []
+}
+P-96 log: Elevation 12000 m is outside the plausible range -100.0 to 9000.0 m; Status changed from PENDING_APPROVAL to REJECTED: elevation typo.
+
+===== 17. Reviewer approves one point and holds another | 21:41:28 =====
+approve  P-97 -> SUCCESS: P-97 status changed to ACCEPTED.
+hold     P-98 -> SUCCESS: P-98 status changed to ON_HOLD.
+
+===== 18. The reviewer refuses what it cannot judge | 21:41:30 =====
+no project, elevation 12000  -> FAILED: P-601 cannot be sent for review: required details are missing (project_id). Please correct it first. Nothing was saved.
+latitude is text             -> FAILED: P-602 cannot be sent for review: lat must be a number. Please correct it first. Nothing was saved.
+unknown project PRJ-99       -> FAILED: P-603 cannot be sent for review: Project 'PRJ-99' does not exist. Please correct it first. Nothing was saved.
+
+===== 19. A decision cannot be made twice | 21:41:31 =====
+approve  P-100 first -> SUCCESS: P-100 status changed to ACCEPTED.
+approve  P-100 again -> FAILED: P-100 is not waiting for review (status ACCEPTED). Nothing was changed.
+reject   P-100 again -> FAILED: P-100 is not waiting for review (status ACCEPTED). Nothing was changed.
+approve  P-404       -> FAILED: P-404 was not found. Nothing was changed.
+
+===== 19b. The race tests | 21:41:35 =====
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0
+rootdir: /root/group71-survey-validation-assistant
+plugins: anyio-4.11.0
+collected 30 items / 26 deselected / 4 selected
+
+tests/backend/test_backend_review.py ....                                [100%]
+
+======================= 4 passed, 26 deselected in 0.26s =======================
+
+===== 19c. Break the compare-and-swap on purpose: the race test fails | 21:41:56 =====
+...F                                                                     [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert True is False
+     +  where True = <function update_status at 0x7859a94747c0>('P-96', 'REJECTED', expected_statuses=['PENDING_APPROVAL'], db_path='/tmp/pytest-of-root/pytest-3/test_a_write_that_loses_the_ra0/test_survey.db')
+     +    where <function update_status at 0x7859a94747c0> = db.update_status
+/root/group71-survey-validation-assistant/tests/backend/test_backend_review.py:105: AssertionError: assert True is False
+=========================== short test summary info ============================
+FAILED tests/backend/test_backend_review.py::test_a_write_that_loses_the_race_inside_update_status_changes_nothing - AssertionError: assert True is False
+1 failed, 3 passed, 26 deselected in 0.25s
+db.py restored: True
+....                                                                     [100%]
+4 passed, 26 deselected in 0.25s
+
+===== 20. The survey clock: one time zone, whatever the machine says | 21:42:06 =====
+machine zone UTC               machine says 21:42  |  survey clock says 03:12 (Asia/Kolkata)
+machine zone America/New_York  machine says 16:42  |  survey clock says 03:12 (Asia/Kolkata)
+machine zone Asia/Tokyo        machine says 06:42  |  survey clock says 03:12 (Asia/Kolkata)
+{
+  "label": null,
+  "message": "P-99 was flagged: Observation time 2026-12-11T05:12:06 is in the future.",
+  "validation_status": "FLAGGED",
+  "missing_fields": []
+}
+rules: ['FUTURE_TIMESTAMP']
+
+===== 21. Measuring the real model: the extraction evaluation | 21:42:12 =====
+notebook-offline: exact 67.6% (23/34), intent 85.3% (29/34), failed calls 0 -> /tmp/extraction_eval/notebook-offline_summary.md
+
+--- saved Gemini run: gemini-3x-paced ---
+## Results
+
+| Metric | Result |
+|---|---|
+| Calls | 102 (34 cases x 3 repeats) |
+| Calls that failed (no usable answer) | 0.0% (0/102) |
+| Intent correct | 100.0% (102/102) |
+| Whole extraction exactly right | 92.2% (94/102) |
+| Field recall (stated values found with the right value) | 99.1% (324/327) |
+| Field precision (returned values that are right) | 97.9% (324/331) |
+| Wrong values | 3 |
+| Stated values missed | 0 |
+| Unsupported fields (returned but not stated) | 4 |
+| Identical answer on every repeat | 79.4% (27/34) of cases |
+| Latency per call (median / p95 / max) | 0.98 s / 1.56 s / 8.03 s |
+
+--- saved Gemini run: gemini-3x-after-prompt-fix ---
+## Results
+
+| Metric | Result |
+|---|---|
+| Calls | 102 (34 cases x 3 repeats) |
+| Calls that failed (no usable answer) | 1.0% (1/102) |
+| Intent correct | 99.0% (101/102) |
+| Whole extraction exactly right | 99.0% (101/102) |
+| Field recall (stated values found with the right value) | 96.9% (317/327) |
+| Field precision (returned values that are right) | 100.0% (317/317) |
+| Wrong values | 0 |
+| Stated values missed | 10 |
+| Unsupported fields (returned but not stated) | 0 |
+| Identical answer on every repeat | 82.4% (28/34) of cases |
+| Latency per call (median / p95 / max) | 1.12 s / 7.94 s / 10.36 s |
+RUN_LIVE is False: skipped
+
+===== 22. Challenge in action: the database is down, so FAILED and nothing is saved | 21:42:38 =====
+{
+  "label": "FAILED",
+  "message": "P-91 could not be checked because the survey database is unavailable. Nothing was saved.",
+  "validation_status": "ERROR",
+  "missing_fields": []
+}
+2026-12-10 21:42:38,830 survey.api endpoint=submit request={'point_id': 'P-91', 'project_id': 'PRJ-01', 'point_type': 'control', 'coord_system': 'WGS84', 'lat': 13.045, 'lon': 77.596, 'observed_at': '2026-12-05T10:32:00', 'surveyor': 'S-03', 'instrument': 'GNSS-R1', 'elevation': 912.4} status=ERROR label=FAILED
+
+
+===== 23. Recovery: the same kind of request succeeds again | 21:42:42 =====
+{
+  "label": "SUCCESS",
+  "message": "P-92 passed all checks and was saved.",
+  "validation_status": "ACCEPTED",
+  "missing_fields": []
+}
+
+===== 24. Addressed 1 and 2: one function decides the label, and every writing action uses it | 21:42:46 =====
+def label_for_write(saved, success_label=Label.SUCCESS):
+    """
+    Label for an action that writes to the database.
+    The success label is only returned if the write really happened,
+    so a failed save can never be reported as success.
+    """
+    return success_label if saved else Label.FAILED
+
+Where it is used:
+src/tools/labels.py:20:def label_for_write(saved, success_label=Label.SUCCESS):
+src/tools/request_review.py:56:    result.label = label_for_write(saved, Label.PENDING_APPROVAL)
+src/tools/review.py:81:        label_for_write(changed),
+src/tools/submit.py:24:    result.label = label_for_write(saved) # label follows the write, not the validation
+
+===== 25. Addressed 3: tests that force the write to fail | 21:42:59 =====
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /root/group71-survey-validation-assistant
+plugins: anyio-4.11.0
+collecting ... collected 229 items / 224 deselected / 5 selected
+
+tests/backend/test_backend_labels.py::test_failed_write_is_always_failed_never_success PASSED [ 20%]
+tests/backend/test_backend_request_review.py::test_failed_write_is_failed_never_pending PASSED [ 40%]
+tests/backend/test_backend_review.py::test_failed_update_is_failed_never_success PASSED [ 60%]
+tests/backend/test_backend_submit.py::test_failed_write_is_failed_never_success PASSED [ 80%]
+tests/test_dialogue.py::test_save_failure_is_never_reported_as_success PASSED [100%]
+
+=============================== warnings summary ===============================
+../../usr/local/lib/python3.12/dist-packages/fastapi/telemetry/_api.py:10
+  /usr/local/lib/python3.12/dist-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 5 passed, 224 deselected, 1 warning in 0.64s =================
+
+===== 26. Addressed 4: break the rule on purpose, and the tests fail | 21:43:14 =====
+.............................................F........................F. [ 31%]
+.................................................................F...... [ 62%]
+.............F.......................................................... [ 94%]
+.............                                                            [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert <Label.SUCCESS: 'SUCCESS'> is <Label.FAILED: 'FAILED'>
+     +  where <Label.SUCCESS: 'SUCCESS'> = label_for_write(False)
+     +  and   <Label.FAILED: 'FAILED'> = Label.FAILED
+/root/group71-survey-validation-assistant/tests/backend/test_backend_labels.py:28: AssertionError: assert <Label.SUCCESS: 'SUCCESS'> is <Label.FAILED: 'FAILED'>
+E   AssertionError: assert (<Label.PENDING_APPROVAL: 'PENDING APPROVAL'> is <Label.FAILED: 'FAILED'>)
+     +  where <Label.PENDING_APPROVAL: 'PENDING APPROVAL'> = ActionResult(label=<Label.PENDING_APPROVAL: 'PENDING APPROVAL'>, message='P-96 could not be sent for review. Nothing w...596, 'observed_at': '2026-12-05T10:32:00', 'surveyor': 'S-03', 'instrument': 'GNSS-R1', 'elevation': 12000}, data=None).label
+     +  and   <Label.FAILED: 'FAILED'> = Label.FAILED
+/root/group71-survey-validation-assistant/tests/backend/test_backend_request_review.py:49: AssertionError: assert (<Label.PENDING_APPROVAL: 'PENDING APPROVAL'> is <Label.FAILED: 'FAILED'>)
+E   AssertionError: assert <Label.SUCCESS: 'SUCCESS'> is <Label.FAILED: 'FAILED'>
+     +  where <Label.SUCCESS: 'SUCCESS'> = ActionResult(label=<Label.SUCCESS: 'SUCCESS'>, message='P-90 passed all checks but could not be saved. Nothing was sav...596, 'observed_at': '2026-12-05T10:32:00', 'surveyor': 'S-03', 'instrument': 'GNSS-R1', 'elevation': 912.4}, data=None).label
+     +  and   <Label.FAILED: 'FAILED'> = Label.FAILED
+/root/group71-survey-validation-assistant/tests/backend/test_backend_submit.py:55: AssertionError: assert <Label.SUCCESS: 'SUCCESS'> is <Label.FAILED: 'FAILED'>
+E   AssertionError: assert 'SUCCESS' == 'FAILED'
+      
+      - FAILED
+      + SUCCESS
+/root/group71-survey-validation-assistant/tests/test_dialogue.py:152: AssertionError: assert 'SUCCESS' == 'FAILED'
+=============================== warnings summary ===============================
+../../usr/local/lib/python3.12/dist-packages/fastapi/telemetry/_api.py:10
+  /usr/local/lib/python3.12/dist-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/backend/test_backend_labels.py::test_failed_write_is_always_failed_never_success - AssertionError: assert <Label.SUCCESS: 'SUCCESS'> is <Label.FAILED: 'FAILED'>
+FAILED tests/backend/test_backend_request_review.py::test_failed_write_is_failed_never_pending - AssertionError: assert (<Label.PENDING_APPROVAL: 'PENDING APPROVAL'> is <La...
+FAILED tests/backend/test_backend_submit.py::test_failed_write_is_failed_never_success - AssertionError: assert <Label.SUCCESS: 'SUCCESS'> is <Label.FAILED: 'FAILED'>
+FAILED tests/test_dialogue.py::test_save_failure_is_never_reported_as_success - AssertionError: assert 'SUCCESS' == 'FAILED'
+4 failed, 225 passed, 1 warning in 11.09s
+labels.py restored: True
+
+===== 27. Restored: all tests pass again | 21:43:35 =====
+........................................................................ [ 31%]
+........................................................................ [ 62%]
+........................................................................ [ 94%]
+.............                                                            [100%]
+=============================== warnings summary ===============================
+../../usr/local/lib/python3.12/dist-packages/fastapi/telemetry/_api.py:10
+  /usr/local/lib/python3.12/dist-packages/fastapi/telemetry/_api.py:10: DeprecationWarning: The opentelemetry._logs module is deprecated since version 1.46.0 and will be removed in a future release. Use opentelemetry.logs instead.
+    from opentelemetry._logs import Logger, LoggerProvider, SeverityNumber
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+229 passed, 1 warning in 10.98s
+
+===== 28. Evidence transcript | 21:43:51 =====
+/root/backend_evidence_transcript.txt (18856 bytes)
+Download it from the file browser: right-click the file, then Download.
+
+===== 29. Save the logs to Google Drive (Colab only, optional) | 21:44:06 =====
+Not running in Colab: skipped. The transcript stays at /root/backend_evidence_transcript.txt

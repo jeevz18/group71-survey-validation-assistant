@@ -1,4 +1,4 @@
-"""Module 3 - simulate action: a dry run of submit that never writes."""
+"""Backend - simulate action: a dry run of submit that never writes."""
 
 from src.rules import config
 

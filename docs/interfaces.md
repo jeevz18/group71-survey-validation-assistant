@@ -1,9 +1,9 @@
-# Module 2 interface: Data and Rule Engine
+# Data and Rule Engine interface
 
 **Owner:** Jeevitha A (2025AA05523)
 **Files:** `src/data/schema.sql`, `src/data/db.py`, `src/data/seed.py`, `src/rules/config.py`, `src/rules/validator.py`
 
-Other modules should call only the functions below. Please don't write raw SQL, so the database design stays inside Module 2.
+Other modules should call only the functions below. Please don't write raw SQL, so the database design stays inside the rule engine.
 
 ## 1. Validate a record
 

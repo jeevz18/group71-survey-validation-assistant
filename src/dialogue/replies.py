@@ -5,10 +5,12 @@ FAILED = "FAILED"
 NEEDS_INFO = "NEEDS INFO"
 FLAGGED = "FLAGGED"
 PENDING = "PENDING APPROVAL"
+SIMULATED = "SIMULATED"
 INFO = "INFO"
 
 HELP = ("I can submit and check survey points, show saved points, explain why a point "
         "was flagged, and send flagged points to a reviewer.")
+NOT_SAVED_HINT = 'Nothing was saved. Say "save it" to save this record.'
 
 
 def _names(fields: list) -> str:

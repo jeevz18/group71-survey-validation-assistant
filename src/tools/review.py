@@ -1,4 +1,4 @@
-"""Module 3 - reviewer actions: approve, hold or reject a point sent for review."""
+"""Backend - reviewer actions: approve, hold or reject a point sent for review."""
 
 from src.data import db
 from src.rules import config
@@ -31,6 +31,21 @@ def _accepted_flags(point_id, db_path):
         return []  # update_status reports the outage
     return sorted({row["rule"] for row in log if row["status"] == config.STATUS_PENDING_APPROVAL})
 
+def _not_waiting(point_id, status):
+    """One wording for a point that is no longer open to a decision."""
+    return f"{point_id} is not waiting for review (status {status})."
+
+
+def _why_not_updated(point_id, db_path):
+    """The update did not apply: say so if another reviewer decided first, else the generic reason."""
+    try:
+        point = db.get_point(point_id, db_path=db_path)
+    except db.DatabaseUnavailable:
+        point = None
+    if point and point["status"] not in REVIEWABLE:
+        return _not_waiting(point_id, point["status"])
+    return f"The status of {point_id} could not be updated."
+
 def _decide(point_id, new_status, note, db_path):
     """Move a reviewable point to new_status. SUCCESS only if the update is confirmed."""
     point_id = clean_point_id(point_id)
@@ -45,7 +60,7 @@ def _decide(point_id, new_status, note, db_path):
 
     # Guard: a decision only makes sense on a point still waiting for one.
     if point["status"] not in REVIEWABLE:
-        return _failed(point_id, f"{point_id} is not waiting for review (status {point['status']}).")
+        return _failed(point_id, _not_waiting(point_id, point["status"]))
     
     # Only approving makes data official: never accept what is missing or unreadable.
     if new_status == config.STATUS_ACCEPTED:
@@ -56,10 +71,11 @@ def _decide(point_id, new_status, note, db_path):
                 flags = ", ".join(_accepted_flags(point_id, db_path))
                 note = "no reason given" + (f"; accepted flags: {flags}" if flags else "")
 
-    # update_status never raises; it returns False on failure
-    changed = db.update_status(point_id, new_status, note=note, db_path=db_path)
+    # update_status never raises; it returns False on failure, or if another reviewer decided first
+    changed = db.update_status(point_id, new_status, note=note, db_path=db_path,
+                               expected_statuses=REVIEWABLE)
     if not changed:
-        return _failed(point_id, f"The status of {point_id} could not be updated.")
+        return _failed(point_id, _why_not_updated(point_id, db_path))
 
     return ActionResult(
         label_for_write(changed),

@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import Callable
 from uuid import uuid4
 
+from src import clock
 from src.api.client import ApiClient
 from src.dialogue.manager import handle_message
 from src.dialogue.state import clear_session, get_session
@@ -19,7 +20,7 @@ class ChatService:
         session_id: str | None = None,
     ):
         self.api = api
-        self.now = now or datetime.now
+        self.now = now or clock.now
         self.session_id = session_id or uuid4().hex
 
     @property

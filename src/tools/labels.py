@@ -1,4 +1,4 @@
-"""Module 3 - status labels shown to the user for every action result."""
+"""Backend - status labels shown to the user for every action result."""
 
 from enum import Enum
 

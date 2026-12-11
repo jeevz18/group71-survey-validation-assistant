@@ -1,5 +1,5 @@
 """
-Module 2 - Rule configuration.
+Data and rules - Rule configuration.
 
 All thresholds used by the rule engine live here, so they are easy to
 explain, change and test. Nothing in validator.py is hard-coded.

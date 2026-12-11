@@ -1,9 +1,9 @@
 """
-Module 2 - Database helper functions.
+Data and rules - Database helper functions.
 
 Other modules (dialogue manager, backend, UI) should use ONLY these
 functions to read or write survey data, never raw SQL. This keeps the
-database design inside Module 2.
+database design inside the rule engine.
 
 Errors
 - The read functions raise DatabaseUnavailable if the database file is
@@ -16,9 +16,9 @@ Errors
 import os
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime
 from pathlib import Path
 
+from src import clock
 from src.rules import config
 
 SCHEMA_FILE = Path(__file__).with_name("schema.sql")
@@ -207,7 +207,7 @@ def save_point(record, status, errors=None, db_path=None):
     if status not in config.ALL_SAVED_STATUSES or not record.get("point_id"):
         return False
 
-    now = datetime.now().isoformat(timespec="seconds")
+    now = clock.now().isoformat(timespec="seconds")
     values = [record.get(col) for col in POINT_COLUMNS] + [status, now]
     columns = ", ".join(POINT_COLUMNS + ["status", "created_at"])
     placeholders = ", ".join("?" for _ in values)
@@ -237,7 +237,7 @@ def save_point(record, status, errors=None, db_path=None):
         return False
 
 
-def update_status(point_id, new_status, note=None, db_path=None):
+def update_status(point_id, new_status, note=None, db_path=None, expected_statuses=None):
     """
     Change the status of a saved point, e.g. for approve / hold / reject
     actions (PENDING_APPROVAL -> ACCEPTED). The change is written to
@@ -248,15 +248,21 @@ def update_status(point_id, new_status, note=None, db_path=None):
     """
     if new_status not in config.ALL_SAVED_STATUSES:
         return False
-    now = datetime.now().isoformat(timespec="seconds")
+    now = clock.now().isoformat(timespec="seconds")
     try:
         with open_db(db_path) as conn:
             row = conn.execute("SELECT status FROM survey_points WHERE point_id = ?",
                                (point_id,)).fetchone()
             if row is None:
                 return False
-            conn.execute("UPDATE survey_points SET status = ? WHERE point_id = ?",
-                         (new_status, point_id))
+            if expected_statuses is not None and row["status"] not in expected_statuses:
+                return False
+            changed = conn.execute(  # compare-and-swap: only if nobody changed it since the read
+                "UPDATE survey_points SET status = ? WHERE point_id = ? AND status = ?",
+                (new_status, point_id, row["status"]),
+            ).rowcount
+            if changed != 1:
+                return False
             message = f"Status changed from {row['status']} to {new_status}"
             if note:
                 message += f": {note}"

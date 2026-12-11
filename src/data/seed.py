@@ -1,5 +1,5 @@
 """
-Module 2 - Synthetic data generator.
+Data and Rules - Synthetic data generator.
 
 Run:   python -m src.data.seed
 
@@ -9,7 +9,7 @@ What it does
 3. Adds clean, valid survey points (status ACCEPTED).
 4. Optionally adds a few already-flagged points so the chatbot can
    demo questions like "show flagged points".
-5. Writes the PLANTED TEST CASES for Module 4:
+5. Writes the PLANTED TEST CASES for the UI tests:
        tests/fixtures/test_cases.json   (input records + expected result)
        tests/fixtures/planted_errors.csv (same, as a simple table)
 
@@ -147,7 +147,7 @@ def _base_wgs84(point_id, **overrides):
 def make_planted_cases():
     """
     New submissions with exactly ONE planted problem each (plus two valid ones).
-    These are NOT saved in the database - Module 4 feeds them to
+    These are NOT saved in the database - UI tests feeds them to
     validate_record() and compares with 'expected_status' / 'expected_rules'.
     """
     cases = [

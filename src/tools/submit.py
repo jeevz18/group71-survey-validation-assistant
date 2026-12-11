@@ -1,4 +1,4 @@
-"""Module 3 - submit action: validate a record, then save it only if it passed."""
+"""Backend - submit action: validate a record, then save it only if it passed."""
 
 from src.data import db
 from src.rules import config

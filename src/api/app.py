@@ -1,9 +1,9 @@
 """
-Module 3 - FastAPI endpoints. Every reply, errors included, is an ActionResult.
+Backend - FastAPI endpoints. Every reply, errors included, is an ActionResult.
 
 Request flow:  HTTP request -> endpoint -> action in src/tools -> ActionResult -> JSON.
 
-Endpoints (full contract with examples: docs/API_FOR_M1.md):
+Endpoints (full contract with examples: docs/API_CONTRACT.md):
     POST /validate /submit /simulate /request-review   body: {"record": {...}}
     POST /approve /hold /reject                        body: {"point_id": "P-96", "note": "..."}
     GET  /health  /search?text=  /points/{id}  /points/{id}/log
@@ -60,7 +60,7 @@ def _failure(status_code, message):
 
 def create_app(db_path=None):
     """db_path=None uses the configured database; tests pass a temporary one."""
-    app = FastAPI(title="Survey Validation Assistant - M3 backend")
+    app = FastAPI(title="Survey Validation Assistant - backend")
 
     def reply(endpoint, result, request_body):
         """Log one line per request (input, status, label), then return the result as a dict."""

@@ -4,6 +4,7 @@ import os
 import re
 from datetime import datetime
 
+from src import clock
 from src.api.client import ApiClient, format_reply
 from src.dialogue import extractor, llm, replies
 from src.dialogue.state import get_session
@@ -15,7 +16,7 @@ DEFAULT_API_URL = "http://127.0.0.1:8000"
 def _now() -> datetime:
     """Current time; set DIALOGUE_NOW=2026-12-05T12:00:00 for repeatable tests."""
     fixed = os.environ.get("DIALOGUE_NOW")
-    return datetime.fromisoformat(fixed) if fixed else datetime.now()
+    return datetime.fromisoformat(fixed) if fixed else clock.now()
 
 
 def _out(reply: str, label: str, record: dict) -> dict:
@@ -50,6 +51,8 @@ def _dispatch(state, extracted: dict, text: str, api: ApiClient) -> dict:
     intent = extracted["intent"]
     if intent == "record":
         return _record_turn(state, extracted["fields"], api)
+    if intent == "check_only":
+        return _record_turn(state, extracted["fields"], api, dry_run=True)  
     if intent == "lookup":
         return _lookup(state, extracted["point_ref"] or text, api)
     if intent == "why_flagged":
@@ -61,12 +64,12 @@ def _dispatch(state, extracted: dict, text: str, api: ApiClient) -> dict:
     return _out(f"{replies.INFO}: {replies.HELP}", replies.INFO, dict(state.record))
 
 
-def _record_turn(state, fields: dict, api: ApiClient) -> dict:
+def _record_turn(state, fields: dict, api: ApiClient, dry_run: bool = False) -> dict:
     merged = state.merge(fields)
     if not merged:
         return _out(replies.HELP, replies.INFO, {})
 
-    result = api.submit(merged)
+    result = api.simulate(merged) if dry_run else api.submit(merged)
     status = result.get("validation_status")
     record = result.get("record") or merged
     state.record = dict(record)
@@ -114,7 +117,10 @@ def _record_turn(state, fields: dict, api: ApiClient) -> dict:
         return _out(format_reply(result), replies.FLAGGED, dict(state.record))
 
     label = result.get("label")
-    return _out(format_reply(result), label or replies.INFO, dict(state.record))
+    reply = format_reply(result)
+    if label == replies.SIMULATED:  # a dry run: keep the record so "save it" needs no repeating
+        reply = f"{reply} {replies.NOT_SAVED_HINT}"
+    return _out(reply, label or replies.INFO, dict(state.record))
 
 
 def _describe_point(row: dict) -> str:
