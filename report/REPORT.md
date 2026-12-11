@@ -1102,10 +1102,10 @@ We declare that the identified contributions are accurate, code and evaluation e
 
 AI coding assistants were used in this project. Each member's disclosure is below. Every member reviewed, ran and tested the code credited to them and can explain it.
 
-- **Sai Kumar T S:** ChatGPT was used to help write the extraction prompt and the dialogue tests.
-- **Jeevitha A:** an AI coding assistant (Claude) was used to help write and debug parts of the rule engine code, tests and the design document.
+- **Sai Kumar T S:** ChatGPT was used as a helper when writing the extraction prompt and some dialogue tests. The dialogue design, conversation state and integration with the backend are his, and he tested and verified all of it.
+- **Jeevitha A:** Claude was used as a coding assistant for parts of the rule engine code, tests and documentation. The data model, the twelve rules and their thresholds, and the module's architecture were designed by her, and she reviewed, ran and tested all of the code.
 - **Dayashri D:** an AI coding assistant was used to help write, test and document the backend (`src/api`, `src/tools`, `tests/backend`).
-- **Spoorthy N Kumar:** AI assistance was used to help implement and test the Streamlit UI, UTM parsing and validation coverage, the integration tests and the report-section draft.
+- **Spoorthy N Kumar:** GitHub Copilot was used as a coding assistant to help implement and test the Streamlit UI, UTM parsing and validation coverage, the integration tests and the report-section draft. She reviewed, ran and tested all of the code.
 - **This report:** it was assembled with the help of an AI coding assistant from the members' section files, the design document and the README. Figures and tables are taken from those documents. The transcripts in section 7 were regenerated from the current code.
 - **At run time:** Google Gemini is used only to extract record fields from the user's text. It does not decide validity.
 
