@@ -218,8 +218,8 @@ One video, recorded in this order. Each person records their own part (about 3â€
 | Order | Who | Part |
 |---|---|---|
 | 1 | Jeevitha A (coordinator) | Problem statement and architecture, then data and rule engine |
-| 2 | Dayashri D | Backend API and action layer |
-| 3 | Sai Kumar T S | Dialogue manager and LLM |
+| 2 | Sai Kumar T S | Dialogue manager and LLM |
+| 3 | Dayashri D | Backend API and action layer |
 | 4 | Spoorthy N Kumar | Chat UI, end-to-end tests and evaluation |
 
 In your part: introduce yourself (name and registration number), show your own files, run your own code, explain one design choice and one challenge. Jeevitha's script is in `docs/member2/video_script.md` as an example; it also has the team intro.
