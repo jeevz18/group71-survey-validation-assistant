@@ -941,6 +941,8 @@ These scenarios drive the Streamlit chat widget with `AppTest`, the real FastAPI
 
 *Table 15: the assignment's testing requirements and the tests and transcripts that show each.*
 
+**Conversational quality.** The brief's conversational-quality evaluation is covered by the rows above: ambiguous requests ("P71" is matched to P-71, and a vague message such as "hi" gets a short list of what the assistant can do); clarification questions (only the missing elevation is asked for); context retained across turns and nothing asked twice (transcripts 2, 3 and 7); and an appropriate reply when a request cannot be fulfilled (out-of-scope questions get a polite `INFO` reply, and a failed save is reported as `FAILED`, never as saved).
+
 ### 8.4 Rule-engine planted cases
 
 Fourteen planted cases each carry one deliberate error (or none) and a known expected result. `python -m src.rules.demo` validated all 14 on the current code: **14 PASS, 0 mismatch**, and every one of the 12 rules is triggered by at least one case.
