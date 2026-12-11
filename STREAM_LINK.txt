@@ -1,4 +1,4 @@
 # Microsoft Stream recording: Group 71, Survey Validation Assistant
 # BITS Pilani WILP, Conversational AI (S1-26_AIMLCZG521), Assignment 1, Phase I. Length: 12 to 20 minutes.
 # Replace the last line with the Stream URL, after testing playback and faculty permissions.
-TO FILL: Stream URL
+Group71_Phase1_Demo URL : https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025aa05523_wilp_bits-pilani_ac_in/IQD5oZSlCdYBSpWIdnAm4x9NAYNQSdWWf37PKoMv5wfLzxw?e=aStXQP&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D
