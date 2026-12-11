@@ -1,7 +1,7 @@
 # Handover: backend API and action layer, and what Sai and Spoorthy do next
 
 **From:** Dayashri D (2025AA05351), Member 3, owner of the backend API and action layer
-**To:** Sai Kumar T S (coordinator and dialogue manager), Spoorthy N Kumar (chat UI and testing)
+**To:** Sai Kumar T S (dialogue manager), Spoorthy N Kumar (chat UI and testing)
 **Reads on top of:** `docs/HANDOVER_DATA_RULES.md` (data and rule engine). The first steps there (accounts, branches, pull requests) apply to everyone.
 
 The backend is finished and tested: **11 endpoints, 149 backend tests, 229 in the whole repository (without the Streamlit UI tests), all passing.** It sits between the dialogue manager and the data and rule engine. This document says how to call it, what to expect back, and what each of you does next. The full contract with real example replies is `docs/API_CONTRACT.md`; the design is part 3 of `docs/DESIGN.md`; how to run it is `README.md`, section 8.
@@ -194,4 +194,4 @@ A flagged record is never saved by `/submit`. The fixture dates stay valid until
 
 ## Questions
 
-Backend, API or tests: Dayashri D. Data and rules: Jeevitha A. Project, report, video or submission: Sai Kumar T S (coordinator).
+Backend, API or tests: Dayashri D. Data and rules: Jeevitha A. Project, report, video or submission: Jeevitha A (coordinator).

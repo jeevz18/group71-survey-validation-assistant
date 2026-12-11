@@ -29,8 +29,8 @@ Conversational AI (S1-26_AIMLCZG521), BITS Pilani WILP
 
 | Member | Name | Registration No. | Module |
 |---|---|---|---|
-| 1 (Coordinator) | Sai Kumar T S | 2025AA05572 | LLM integration and dialogue management |
-| 2 | Jeevitha A | 2025AA05523 | Synthetic data and rule engine |
+| 1 | Sai Kumar T S | 2025AA05572 | LLM integration and dialogue management |
+| 2 (Coordinator) | Jeevitha A | 2025AA05523 | Synthetic data and rule engine |
 | 3 | Dayashri D | 2025AA05351 | Backend API and action layer |
 | 4 | Spoorthy N Kumar | 2025AB05027 | Chat UI, testing and evaluation |
 
@@ -1039,8 +1039,8 @@ We declare that the identified contributions are accurate, code and evaluation e
 
 | Member | Registration No. | Owned source files / tasks | Commit IDs / evidence | Signature / date |
 |---|---|---|---|---|
-| 1 | 2025AA05572 | `src/dialogue/`, `tests/test_dialogue.py`, `.env.example`, Prayogshala screenshots (`evidence/app_01` to `app_07`); report assembly | see section 10.1 | **[TO FILL: signature / date]** |
-| 2 | 2025AA05523 | `src/data/`, `src/rules/`, `tests/test_rules.py`, `tests/fixtures/` | see section 10.1 | **[TO FILL: signature / date]** |
+| 1 | 2025AA05572 | `src/dialogue/`, `tests/test_dialogue.py`, `.env.example`, Prayogshala screenshots (`evidence/app_01` to `app_07`) | see section 10.1 | **[TO FILL: signature / date]** |
+| 2 | 2025AA05523 | `src/data/`, `src/rules/`, `tests/test_rules.py`, `tests/fixtures/`; coordinator: repository, final report and submission | see section 10.1 | **[TO FILL: signature / date]** |
 | 3 | 2025AA05351 | `src/api/app.py`, `src/api/main.py`, `src/tools/`, `tests/backend/`, `src/clock.py`, `tests/test_clock.py`, `src/evaluation/`, `tests/test_extraction_eval.py` | see section 10.1 | Dayashri D, 10 Dec 2026 |
 | 4 | 2025AB05027 | `src/ui/`, `src/api/client.py`, `tests/test_e2e_*.py` | see section 10.1 | **[TO FILL: signature / date]** |
 
