@@ -68,7 +68,7 @@ pre.mermaid svg { max-width: 100% !important; height: auto; }
 img { max-width: 100%; display: block; margin: 8px auto; border: 1px solid #ddd;
       break-inside: avoid; }
 p > em:only-child { color: #444; }
-a { color: #2f5496; word-break: break-all; }
+a { color: #2f5496; word-break: break-all; hyphens: none; }
 p, li { overflow-wrap: anywhere; }
 .toc { border: 1px solid #b4c6e7; padding: 6px 14px; margin: 10px 0 18px; font-size: 10pt; }
 .toc ul { list-style: none; padding-left: 14px; }
@@ -79,6 +79,13 @@ p, li { overflow-wrap: anywhere; }
 def to_html(md_text: str) -> str:
     # Drop the maintainers' comment block at the top of REPORT.md.
     md_text = re.sub(r"\A\s*<!--.*?-->\s*", "", md_text, flags=re.S)
+    # Make bare web addresses real links. Otherwise the PDF holds them as plain text,
+    # and PDF viewers that guess links drop the hyphen where a long address wraps.
+    md_text = re.sub(
+        r"(?<![(<`\"=])(https?://[^\s<>()`|*]+?)(?=[.,;:]?(?:\s|$|\||\*|\)))",
+        r"<\1>",
+        md_text,
+    )
     body = markdown.markdown(
         md_text,
         extensions=["tables", "fenced_code", "toc", "sane_lists", "attr_list"],
