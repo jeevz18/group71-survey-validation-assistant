@@ -12,7 +12,7 @@
 | 3 | Dayashri D | 2025AA05351 | Backend API and action layer |
 | 4 | Spoorthy N Kumar | 2025AB05027 | Chat interface, testing and evaluation |
 
-The data and rule engine is finished and tested: 12 validation rules, a synthetic SQLite database, 14 planted test cases and 31 unit tests, all passing. This document says what each of you does next. Function details are in `docs/interfaces.md`; the design is in `docs/M2_DESIGN.md` (PDF: `docs/M2_DESIGN.pdf`).
+The data and rule engine is finished and tested: 12 validation rules, a synthetic SQLite database, 14 planted test cases and 31 unit tests, all passing. This document says what each of you does next. Function details are in `docs/interfaces.md`; the design is in part 2 of `docs/DESIGN.md`.
 
 ---
 
@@ -35,14 +35,14 @@ The data and rule engine is finished and tested: 12 validation rules, a syntheti
    pip install -r requirements.txt
    python -m src.data.seed          # creates data/survey.db (synthetic data)
    python -m src.rules.demo         # 14 planted cases, all [PASS]
-   pytest -v tests/test_m2_rules.py # 31 passed
+   pytest -v tests/test_rules.py # 31 passed
    ```
 5. When you create your folder (`src/dialogue/`, `src/api/`, `src/tools/`, `src/ui/`), add an **empty `__init__.py`** inside it, so that imports like `from src.dialogue import ...` work.
 6. Put your code only in your own folder (table below). Commit **in small steps** from **your own account**, push your branch (`git push -u origin <branch>`), and open a **pull request** into `main` on GitHub. Sai (coordinator) reviews and merges it; pull requests that touch `src/data/` or `src/rules/` are also checked by Jeevitha.
 
 | Folder / file | Owner |
 |---|---|
-| `src/data/`, `src/rules/`, `tests/test_m2_rules.py`, `tests/fixtures/` | Jeevitha. **Please don't edit; tell her instead.** |
+| `src/data/`, `src/rules/`, `tests/test_rules.py`, `tests/fixtures/` | Jeevitha. **Please don't edit; tell her instead.** |
 | `src/dialogue/` | Sai Kumar T S |
 | `src/api/`, `src/tools/` | Dayashri D |
 | `src/ui/`, end-to-end tests in `tests/` | Spoorthy N Kumar |
@@ -174,7 +174,7 @@ All five were run against the rule engine and give the results shown. Spoorthy t
 - Log every request (input record, rule-engine status, label returned).
 - Merge everyone's libraries into `requirements.txt`. The data and rule engine needs only `pytest==9.2.0`.
 - Own the startup command. It should run `python -m src.data.seed` first if `data/survey.db` does not exist.
-- **Write for the report:** the full architecture and component diagrams, the user-to-response pipeline, and the combined technology decision table (D2). Use Figure 1 and Table 5 of `docs/M2_DESIGN.pdf` for the data and rule engine's part.
+- **Write for the report:** the full architecture and component diagrams, the user-to-response pipeline, and the combined technology decision table (D2). Use Figure 2.1 and Table 2.4 of `docs/DESIGN.md` for the data and rule engine's part.
 
 ## Spoorthy N Kumar: chat UI and testing
 
@@ -197,9 +197,9 @@ The fixture dates stay valid in real time until **2027-06-30**. TC-10 uses 2030,
 | Duplicate | TC-05 (P-17 already saved) is FLAGGED with DUPLICATE_ID |
 | Out of scope | "What's the weather today?": the bot says politely what it can help with and does not call the rule engine or save anything |
 
-Name your test files `tests/test_e2e_*.py`, so they are separate from `tests/test_m2_rules.py` and `pytest` finds them automatically. Use Sai's 5 D1 use cases as the scenario tests, so the use cases and the tests match.
+Name your test files `tests/test_e2e_*.py`, so they are separate from `tests/test_rules.py` and `pytest` finds them automatically. Use Sai's 5 D1 use cases as the scenario tests, so the use cases and the tests match.
 
-**Write for the report:** the 5 conversation transcripts (D3), the test table with expected versus actual results (D4), the evaluation metrics, and the limitations section. Add the data and rule engine's limitations from section 12 of `docs/M2_DESIGN.md`.
+**Write for the report:** the 5 conversation transcripts (D3), the test table with expected versus actual results (D4), the evaluation metrics, and the limitations section. Add the data and rule engine's limitations from section 2.11 of `docs/DESIGN.md`.
 Possible metrics using rule-engine results: rule accuracy (planted cases correct / 14), false-success rate (must be 0), clarification rate (incomplete records that get a question / all incomplete records), and turns to completion.
 
 ---
@@ -253,7 +253,7 @@ To be confirmed in the team chat:
 ## What Jeevitha does (repository owner, data and rule engine)
 
 - Invites everyone to the repository (only the owner account can) and manages its settings.
-- Maintains `src/data/`, `src/rules/`, `tests/test_m2_rules.py` and `tests/fixtures/`, and answers questions about them.
+- Maintains `src/data/`, `src/rules/`, `tests/test_rules.py` and `tests/fixtures/`, and answers questions about them.
 - Sends Sai her report sections, commit IDs, video times, AI-assistance line and signature, like everyone else.
 
 Questions about the data and rule engine: contact Jeevitha A. Questions about the project, report, video or submission: contact Sai Kumar T S (coordinator).

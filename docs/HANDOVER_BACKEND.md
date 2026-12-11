@@ -2,15 +2,15 @@
 
 **From:** Dayashri D (2025AA05351), Member 3, owner of the backend API and action layer
 **To:** Sai Kumar T S (coordinator and dialogue manager), Spoorthy N Kumar (chat UI and testing)
-**Reads on top of:** `docs/HANDOVER_M2.md` (data and rule engine). The first steps there (accounts, branches, pull requests) apply to everyone.
+**Reads on top of:** `docs/HANDOVER_DATA_RULES.md` (data and rule engine). The first steps there (accounts, branches, pull requests) apply to everyone.
 
-The backend is finished and tested: **11 endpoints, 146 Module 3 tests, 199 in the whole repository (without Module 4's Streamlit UI tests), all passing.** It sits between the dialogue manager and the data and rule engine. This document says how to call it, what to expect back, and what each of you does next. The full contract with real example replies is `docs/API_FOR_M1.md`; the design is `docs/M3_DESIGN.md`; how to run it is `README_M3.md`.
+The backend is finished and tested: **11 endpoints, 149 backend tests, 229 in the whole repository (without the Streamlit UI tests), all passing.** It sits between the dialogue manager and the data and rule engine. This document says how to call it, what to expect back, and what each of you does next. The full contract with real example replies is `docs/API_CONTRACT.md`; the design is part 3 of `docs/DESIGN.md`; how to run it is `README.md`, section 8.
 
 | What is ready | Where | 
 | ----- | ----- | 
 | 11 endpoints, one reply shape, four honest labels | `src/api/` `src/tools/` | 
-| API contract with real replies for UC2, UC4 and UC5 | `docs/API_FOR_M1.md` | 
-| 146 tests, including forced failures and contract tests | `tests/m3/` | 
+| API contract with real replies for UC2, UC4 and UC5 | `docs/API_CONTRACT.md` | 
+| 149 tests, including forced failures and contract tests | `tests/backend/` | 
 | Startup that seeds the database if it is missing | `python -m src.api.main` | 
 | Outage switch for the failure-recovery test | `SURVEY_FORCE_DB_FAILURE=1` | 
 
@@ -166,7 +166,7 @@ I sent all 14 records from `tests/fixtures/test_cases.json` to `POST /validate` 
 | TC-13 | FLAGGED | `ELEVATION_RANGE` | `null` | 
 | TC-14 | FLAGGED | `UNKNOWN_POINT_TYPE` | `null` | 
 
-A flagged record is never saved by `/submit`. The fixture dates stay valid until 2027-06-30 (see `HANDOVER_M2.md`).
+A flagged record is never saved by `/submit`. The fixture dates stay valid until 2027-06-30 (see `HANDOVER_DATA_RULES.md`).
 
 ### What the UI must do with a reply
 
@@ -180,7 +180,7 @@ A flagged record is never saved by `/submit`. The fixture dates stay valid until
 
 ### Tests and evidence
 
-- Name your files `tests/test_e2e_*.py`, so `pytest` finds them and they stay separate from `tests/m3/` (my tests) and `tests/test_m2_rules.py`.
+- Name your files `tests/test_e2e_*.py`, so `pytest` finds them and they stay separate from `tests/backend/` (my tests) and `tests/test_rules.py`.
 
 - A fast way to get logs for `evidence/`: `mkdir -p evidence`, then `python -m src.api.main --port 8000 2>&1 | tee evidence/server.log`. The log has one line per request, and failures are WARNING lines.
 
@@ -188,9 +188,9 @@ A flagged record is never saved by `/submit`. The fixture dates stay valid until
 
 ## What the backend will not do (so nobody expects it)
 
-- It does not decide validity (Module 2 does) and it does not read free text (Module 1 does).
+- It does not decide validity (the rule engine does) and it does not read free text (the dialogue manager does).
 
-- Its known limits, all planned for Phase 2, are listed in `README_M3.md`, section Limitations.
+- Its known limits, all planned for Phase 2, are listed in `README.md`, section 12 (Limitations).
 
 ## Questions
 
