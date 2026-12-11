@@ -89,17 +89,9 @@ Every section here is already in the demo run order, so no extra cell has to be 
 
 Take the 8 **Must** files at least. Keep `RUN_LIVE = False` in section 21.
 
-### Other members and the items the report still lists as missing
+### Chat page
 
-| File | Who | Command | What must be visible |
-|---|---|---|---|
-| `rules_01_seed_database.png` | Jeevitha | `python -m src.data.seed` | database path, 2 projects, 31 clean points, 3 flagged examples, 14 planted cases |
-| `rules_02_rules_demo_14_pass.png` | Jeevitha | `python -m src.data.seed`, **then** `python -m src.rules.demo \| grep -E "^\[(PASS\|MISMATCH)\]"` | 14 lines, all `[PASS]`, none `[MISMATCH]`. Run the seed first: without a database every case shows `MISMATCH`. The grep puts all 14 in one frame (the demo has no summary line) |
-| `app_08_streamlit_overview_personas.png` | Sai or Spoorthy | backend: `python -m src.api.main --port 8000`; page: `python -m streamlit run src/ui/app.py` | the top of the page: title, the persona section, the examples, the API health indicator |
-| `app_09_check_only_simulated.png` | Sai or Spoorthy | in the chat: "just check P-93 ... do not save", then "save it" | the `SIMULATED` reply saying nothing was saved, then `SUCCESS` after "save it", in one frame |
-| `app_10_tests_229_passed.png` | anyone | `python -m pytest -q --ignore=tests/test_e2e_ui_integration.py` | the line `229 passed`. It replaces `app_07` (188, earlier code). With Streamlit installed, the plain `python -m pytest -q` gives 247, so say which in the caption |
-
-The seven existing `app_01` to `app_06` files cover the chat use cases, the outage and the API log, and need no retake. `app_07` stays in the folder as the earlier run.
+`app_01` to `app_06` cover the chat use cases, the outage and the API log. `app_07` is the earlier test run (188 passed, from earlier code).
 
 ### Language-model runs on the lab machine
 
