@@ -31,6 +31,18 @@ Notes:
 - The backend screenshots that show `229 passed` (files 02 and 13) were taken before 11 Dec 2026, when two time-zone tests were added to `tests/test_clock.py` (now 5 tests, and they also run on Windows). The same command now reports `231 passed`.
 - Log lines in file 06 match the chat screenshots in the same session, in order: P-91, P-90 (twice), P-97 (twice), the P71 search, the P-81 log, P-96, then `request-review`.
 
+## Rule engine and final run (`rules_`, `app_08`, `app_09`)
+
+Captured by **Jeevitha A** on BITS Prayogshala (JupyterLab terminal, Python 3.12.3) on 11 December 2026, from the current `main`.
+
+| File | Shows | Report figure |
+|---|---|---|
+| `rules_01_seed.png` | `python -m src.data.seed`: 2 projects, 31 clean points, 3 example problem points, 14 planted cases | Figure 9 |
+| `rules_02_demo_14_pass.png` | `python -m src.rules.demo`: all 14 planted cases PASS | Figure 10 |
+| `rules_03_tests_31_passed.png` | `python -m pytest -v tests/test_rules.py`: 31 passed | Figure 11 |
+| `app_08_tests_231_passed.png` | `python -m pytest -q tests --ignore=tests/test_e2e_ui_integration.py`: 231 passed (the one warning is from Prayogshala's preinstalled `opentelemetry`) | Figure 24 |
+| `app_09_streamlit_overview.png` | The chat page at `/proxy/8501/`: "API reachable", example records, guidance and persona sections | Figure 23 |
+
 ## Backend (`backend_`)
 
 | File | What it is |
