@@ -134,7 +134,7 @@ The backend returns SUCCESS, PENDING APPROVAL or FAILED (and SIMULATED, not used
 ## 10. Verification
 
 - `tests/test_m1_dialogue.py` runs offline with the fake provider and the API test client.
-- Full suite: 188 tests passed with `TZ=Asia/Kolkata`, on Python 3.14 (Codespaces) and Python 3.12 (BITS Prayogshala).
+- Full suite at the time of this note: 188 tests passed with `TZ=Asia/Kolkata`, on Python 3.14 (Codespaces) and Python 3.12 (BITS Prayogshala). The current suite is 231 tests (249 with the Streamlit UI tests); see `README.md`.
 - Live checks with the real model on Prayogshala: UC1 to UC5, a backend outage and recovery; screenshots in `evidence/sai/`.
 
 ## 11. Limitations and future work
