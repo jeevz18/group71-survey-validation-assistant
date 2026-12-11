@@ -1,8 +1,8 @@
-# Technical challenge: proving the bot never fakes success (Bakend, Dayashri D)
+# Technical challenge: proving the bot never fakes success (Backend, Dayashri D)
 
 ## The challenge
 
-The Team Guide has one rule that cannot be broken: the bot may only say an action succeeded if it really did. In Bakend that means: never say "saved" when the database did not save.
+The Team Guide has one rule that cannot be broken: the bot may only say an action succeeded if it really did. In Backend that means: never say "saved" when the database did not save.
 
 This is harder than it sounds, because a write can fail in many ways while everything before it looks fine:
 

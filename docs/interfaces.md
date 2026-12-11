@@ -1,4 +1,4 @@
-# Data and Rule Engine
+# Data and Rule Engine interface
 
 **Owner:** Jeevitha A (2025AA05523)
 **Files:** `src/data/schema.sql`, `src/data/db.py`, `src/data/seed.py`, `src/rules/config.py`, `src/rules/validator.py`
