@@ -35,7 +35,7 @@ Conversational AI (S1-26_AIMLCZG521), BITS Pilani WILP
 *Table 1: the four members, their registration numbers and the module each one owns.*
 
 - **GitHub repository:** https://github.com/jeevz18/group71-survey-validation-assistant (tag `assignment-1`)
-- **Microsoft Stream video:** https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025aa05523_wilp_bits-pilani_ac_in/IQDFJ2YpzAtQQKZzG86BGrigATBKK1yIh9zF_-_hvPaZefw?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=Y6eswM
+- **Microsoft Stream video:** https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025aa05523_wilp_bits-pilani_ac_in/IQD5oZSlCdYBSpWIdnAm4x9NAYNQSdWWf37PKoMv5wfLzxw?e=aStXQP&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D
 - **Date:** 11 December 2026
 
 <div style="page-break-after: always;"></div>
@@ -1096,7 +1096,7 @@ We declare that the identified contributions are accurate, code and evaluation e
 ## 11. GitHub and Microsoft Stream links
 
 - **GitHub repository:** https://github.com/jeevz18/group71-survey-validation-assistant, final version tagged `assignment-1`. The README explains the purpose, architecture, prerequisites, setup, run commands, expected input and output, tests, limitations and team ownership.
-- **Microsoft Stream video (12 to 20 minutes):** https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025aa05523_wilp_bits-pilani_ac_in/IQDFJ2YpzAtQQKZzG86BGrigATBKK1yIh9zF_-_hvPaZefw?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=Y6eswM
+- **Microsoft Stream video (12 to 20 minutes):** https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025aa05523_wilp_bits-pilani_ac_in/IQD5oZSlCdYBSpWIdnAm4x9NAYNQSdWWf37PKoMv5wfLzxw?e=aStXQP&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D
 
 ## 12. AI assistance disclosure
 
