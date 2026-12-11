@@ -1,0 +1,2 @@
+# Only needed to build the report PDF (python report/build_pdf.py), not to run the app.
+markdown==3.11.4

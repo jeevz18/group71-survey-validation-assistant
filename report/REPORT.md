@@ -1,18 +1,17 @@
 <!--
 HOW TO BUILD THE PDF  (output name: Group_71_A1_PhaseI_Report.pdf, saved in report/)
 
-  The diagrams are Mermaid, which PDF tools do not draw. Render them to images first (needs Node):
-    npx -y @mermaid-js/mermaid-cli -i report/REPORT.md -o report/REPORT_rendered.md -e png
-  Then make the PDF from REPORT_rendered.md, for example:
-    pandoc report/REPORT_rendered.md -o report/Group_71_A1_PhaseI_Report.pdf --toc --pdf-engine=xelatex
-  No LaTeX? Make HTML and print it to PDF from the browser:
-    pandoc report/REPORT_rendered.md -o report/report.html --standalone --toc --embed-resources
-  Image paths are relative to report/, so build from the repository root or keep the folder layout.
+  Needs Python, Chrome or Edge, and an internet connection (for the Mermaid diagrams). No Node, pandoc or LaTeX.
+    pip install -r report/requirements-report.txt
+    python report/finalize.py --stream "<Stream URL>" --times <m1 mm:ss-mm:ss> <m2> <m3> <m4>
+    python report/build_pdf.py
+  finalize.py fills the Stream link and the four video timestamps here, in CONTRIBUTIONS.md and in
+  STREAM_LINK.txt. build_pdf.py lists any "[TO FILL" left and shows it highlighted yellow in the PDF.
+  If the automatic print fails, open report/report.html in the browser and print it to PDF.
 
 BEFORE BUILDING, search this file for "TO FILL" and fill every one (they show in bold):
   - Stream link, video timestamps (mm:ss) for all four members, signatures and dates
   - Sai Kumar T S: his own AI-assistance line, and confirm or replace the challenge in section 6.1
-  - Spoorthy N Kumar: GitHub profile link for the commits row
   - Prayogshala screenshots: seed, rules demo, pytest (231 passed), Streamlit overview. (The UC1-UC5, outage and API-log screenshots of section 6.5 are Sai's and already exist.)
   - (done 10 Dec) tests/test_e2e_ui_integration.py re-run with Streamlit 1.54.0: all 18 pass, 247 in the whole suite
   - Everyone: read section 8.8 and the two prompt lines added in src/dialogue/extractor.py (Sai owns that file)
@@ -1028,9 +1027,9 @@ Commit evidence is from the group repository's `main` branch. The time of each m
 | Member | Registration No. | Technical contribution | Video timestamp | Demonstrated component | Repository evidence |
 |---|---|---|---|---|---|
 | 1: Sai Kumar T S | 2025AA05572 | LLM integration and dialogue management: intent and field extraction with Gemini and an offline extractor, conversation state with context merging, clarification, confirmation before review, dialogue tests, the Prayogshala run and its seven screenshots | **[TO FILL: mm:ss–mm:ss]** | A clarification question and context memory in one conversation | `src/dialogue/*`, `tests/test_dialogue.py`, `.env.example`, the seven Prayogshala screenshots of section 6.5 (`evidence/app_01` to `app_07`, first added as `evidence/sai/*`); commits `c548c28`, `b182ebe`, `ac301be`, `2c49457`, `1b2dfe6`, `94d9ce6` (GitHub user SaiKumarBits) |
-| 2: Jeevitha A | 2025AA05523 | Data and rule engine: SQLite schema, synthetic data generator, 12 validation rules, database helpers, 31 unit tests, 14 planted test cases, interface document | **[TO FILL: mm:ss–mm:ss]** | Seeding the database, the rules demo on the 14 planted cases, the 31 tests passing | `src/data/*`, `src/rules/*`, `tests/test_rules.py`, `tests/fixtures/*`, `docs/interfaces.md`; commits `9cfaad3`, `908d5f6`, `d7c9b01`, `6e4f429`, `867042e`, `512f795` (GitHub user jeevz18) |
+| 2: Jeevitha A | 2025AA05523 | Data and rule engine: SQLite schema, synthetic data generator, 12 validation rules, database helpers, 31 unit tests, 14 planted test cases, interface document | **[TO FILL: mm:ss–mm:ss]** | Seeding the database, the rules demo on the 14 planted cases, the 31 tests passing | `src/data/*`, `src/rules/*`, `tests/test_rules.py`, `tests/fixtures/*`, `docs/interfaces.md`; commits `9cfaad3`, `908d5f6`, `d7c9b01`, `6e4f429`, `867042e`, `512f795`, `3ea4cd3`, `e1d1df8`, `10ec9e2` (GitHub user jeevz18); https://github.com/jeevz18/group71-survey-validation-assistant/commits?author=jeevz18 |
 | 3: Dayashri D | 2025AA05351 | Backend API and action layer: 11 FastAPI endpoints, 4 status labels, one reply shape, request logging, error handling, reviewer checks, startup that seeds the database, 149 tests, API contract; the survey time zone (`src/clock.py`); cross-module fixes found in end-to-end testing (section 8.7); the extraction evaluation of the real model (section 8.8) | **[TO FILL: mm:ss–mm:ss]** | API calls with status labels, the P-90 two-step, a database outage handled without a crash, tests passing | `src/api/app.py`, `src/api/main.py`, `src/tools/*`, `tests/backend/*`, `src/clock.py`, `tests/test_clock.py`, `src/evaluation/*`, `tests/test_extraction_eval.py`, `evidence/extraction_eval/*`, `docs/API_CONTRACT.md`; commits `0f20441`, `42eafd6`, `ce8bdcb`, `a210d27`; https://github.com/jeevz18/group71-survey-validation-assistant/commits?author=2025aa05351-source |
-| 4: Spoorthy N Kumar | 2025AB05027 | Chat UI, testing and evaluation: Streamlit chat page, UI service, shared API client, end-to-end tests, evaluation metrics, transcripts | **[TO FILL: mm:ss–mm:ss]** | An end-to-end run of the five use cases and the test results | `src/ui/*`, `src/api/client.py`, `tests/test_e2e_*.py`, `.streamlit/config.toml`; commit `55add1e`; **[TO FILL: profile link for the commits]** |
+| 4: Spoorthy N Kumar | 2025AB05027 | Chat UI, testing and evaluation: Streamlit chat page, UI service, shared API client, end-to-end tests, evaluation metrics, transcripts | **[TO FILL: mm:ss–mm:ss]** | An end-to-end run of the five use cases and the test results | `src/ui/*`, `src/api/client.py`, `tests/test_e2e_*.py`, `.streamlit/config.toml`; commit `55add1e`; https://github.com/jeevz18/group71-survey-validation-assistant/commits?author=kumspo |
 
 *Table 21: the individual contribution matrix.*
 
