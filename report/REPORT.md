@@ -1094,7 +1094,7 @@ We declare that the identified contributions are accurate, code and evaluation e
 ## 11. GitHub and Microsoft Stream links
 
 - **GitHub repository:** https://github.com/jeevz18/group71-survey-validation-assistant, final version tagged `assignment-1`. The README explains the purpose, architecture, prerequisites, setup, run commands, expected input and output, tests, limitations and team ownership.
-- **Microsoft Stream video (12 to 20 minutes):** **[TO FILL: Stream link]**
+- **Microsoft Stream video (12 to 20 minutes):** **https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025aa05523_wilp_bits-pilani_ac_in/IQD5oZSlCdYBSpWIdnAm4x9NAYNQSdWWf37PKoMv5wfLzxw?e=aStXQP&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D**
 
 ## 12. AI assistance disclosure
 
