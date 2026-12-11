@@ -53,7 +53,7 @@ Two lines in the prompt of `src/dialogue/extractor.py`: the format of a point ID
 - **The same 34 messages found the problems and then confirmed the fix**, so the "after" figures are optimistic. They show that the specific defects are gone, not what a new set of messages would score. A fair estimate needs messages written after the fix.
 - Small sample, one model, one afternoon, messages written by the team (not by surveyors).
 - Latency is the whole call as the chat sees it, including the client's internal retries, which are not logged. The "after" run had several slow calls (7 to 10 s), which is why its 95th percentile is higher than the "before" run's; the cause (service slowness or retries) cannot be told apart from this log. Token use is not measured, because the client does not expose it.
-- The laptop runs used commit `205442c` plus the then-uncommitted evaluation files (and, for the last of them, the prompt change). The two `lab-` runs used commits `418ecc5` (offline) and `b125858` (Gemini), as recorded in their first line.
+- The laptop runs used a local commit, `205442c` (recorded in their first line), plus the then-uncommitted evaluation files. That commit was never pushed, so it is not in the repository's history; the evaluation code first appears in the repository in commit `418ecc5`. The last laptop run also included the prompt change. The two `lab-` runs used commits `418ecc5` (offline) and `b125858` (Gemini), as recorded in their first line.
 
 ## Reproduce
 
