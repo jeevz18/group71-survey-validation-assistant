@@ -35,6 +35,6 @@ The same check caught a mistake in my own work. My first API contract test built
 
 ## Evidence
 
-- `pytest -q tests --ignore=tests/test_e2e_ui_integration.py`: 229 passed.
+- `pytest -q tests --ignore=tests/test_e2e_ui_integration.py`: 229 passed at the time of this write-up. Two time-zone tests were added to `tests/test_clock.py` on 11 December 2026, so the current total is 231.
 - The forced outage: started with `SURVEY_FORCE_DB_FAILURE=1`, a submit replies `FAILED: P-91 could not be checked because the survey database is unavailable. Nothing was saved.` Restarted normally, a new record gives `SUCCESS`.
 - The deliberate break: with `label_for_write` changed to always return the success label, the same command reports 4 failed and 225 passed.
