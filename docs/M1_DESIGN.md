@@ -1,7 +1,7 @@
 # Module 1 design: dialogue manager (language understanding, context, clarification)
 
 - **Project:** Group 71, Geospatial Land-Survey Field-Record Validation Assistant
-- **Module owner:** Sai Kumar T S (2025AA05572), Member 1 and team coordinator
+- **Module owner:** Sai Kumar T S (2025AA05572), Member 1
 - **Scope:** `src/dialogue/` (`llm.py`, `extractor.py`, `state.py`, `manager.py`, `replies.py`)
 - **Depends on:** Module 3 (backend API, through `src/api/client.py`). **Used by:** Module 4 (`src/ui/service.py` calls `handle_message`).
 - All data is synthetic.

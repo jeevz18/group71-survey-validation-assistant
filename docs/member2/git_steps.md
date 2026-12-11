@@ -2,7 +2,7 @@
 
 **Repository:** https://github.com/jeevz18/group71-survey-validation-assistant (public)
 **Owner account:** jeevz18 (Jeevitha A, Member 2, data and rule engine)
-**Team coordinator:** Sai Kumar T S (Member 1). He merges pull requests, adds the coordinator files, tags the final version and submits.
+**Team coordinator:** Jeevitha A (Member 2). She merges pull requests, keeps the coordinator files, tags the final version and submits.
 
 ## Already done
 - Public repository created on the jeevz18 account.
@@ -23,10 +23,10 @@ Or, from a terminal (replace the usernames):
 gh api -X PUT repos/jeevz18/group71-survey-validation-assistant/collaborators/<username> -f permission=push
 ```
 
-Then send them the repository link and the handover documents. Collaborators get write access, so Sai can merge pull requests and create the tag. Only you can invite people or change the repository's settings.
+Then send them the repository link and the handover documents. Collaborators get write access, so they can push branches and open pull requests. Only you can invite people or change the repository's settings.
 
 ## 2. Reviewing changes to your module
-Sai (coordinator) merges pull requests. If a pull request touches `src/data/`, `src/rules/`, `tests/test_rules.py` or `tests/fixtures/`, check it first and confirm that `pytest -v tests/test_rules.py` still passes.
+You merge pull requests as coordinator. If a pull request touches `src/data/`, `src/rules/`, `tests/test_rules.py` or `tests/fixtures/`, check it first and confirm that `pytest -v tests/test_rules.py` still passes.
 
 ## 3. When you change your own module later
 ```bash
@@ -38,16 +38,16 @@ git add <files>
 git commit -m "Describe the change"
 git push -u origin jeevitha-<short-description>
 ```
-Then open a pull request and ask Sai to merge it.
+Then open a pull request and merge it once the tests pass.
 
-## 4. Coordinator files (Sai adds these)
-`README.md`, `.env.example`, `CONTRIBUTIONS.md`, `STREAM_LINK.txt`, `report/Group_71_A1_PhaseI_Report.pdf`. Send Sai your README section for the data and rule engine.
+## 4. Coordinator files (you keep these)
+`README.md`, `CONTRIBUTIONS.md`, `STREAM_LINK.txt`, `report/Group_71_A1_PhaseI_Report.pdf` (`.env.example` is Sai's). Fill the Stream link and timestamps with `python report/finalize.py`, then build the PDF with `python report/build_pdf.py`.
 
-## 5. Final tag (Sai does this after everything is merged)
+## 5. Final tag (you do this after everything is merged)
 ```bash
 git checkout main
 git pull
 git tag assignment-1
 git push origin assignment-1
 ```
-Check on GitHub (**Tags**) that `assignment-1` is there before Sai submits on the LMS.
+Check on GitHub (**Tags**) that `assignment-1` is there before you submit on the LMS.

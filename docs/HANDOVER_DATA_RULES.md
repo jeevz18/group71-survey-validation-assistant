@@ -1,14 +1,14 @@
 # Handover: data and rule engine, and what each member does next
 
-**From:** Jeevitha A (2025AA05523), Member 2, owner of the data and rule engine and of the GitHub repository
-**Team coordinator:** Sai Kumar T S (2025AA05572), Member 1
-**To:** Sai Kumar T S (coordinator and dialogue manager), Dayashri D (backend and actions), Spoorthy N Kumar (chat UI and testing)
+**From:** Jeevitha A (2025AA05523), Member 2, team coordinator, owner of the data and rule engine and of the GitHub repository
+**Team coordinator:** Jeevitha A (2025AA05523), Member 2
+**To:** Sai Kumar T S (dialogue manager), Dayashri D (backend and actions), Spoorthy N Kumar (chat UI and testing)
 **Repository:** https://github.com/jeevz18/group71-survey-validation-assistant (public, created on Jeevitha's account)
 
 | # | Member | Reg. no. | Responsibility |
 |---|---|---|---|
-| 1 | Sai Kumar T S (Coordinator) | 2025AA05572 | LLM integration and dialogue management |
-| 2 | Jeevitha A | 2025AA05523 | Synthetic data management and business rule engine |
+| 1 | Sai Kumar T S | 2025AA05572 | LLM integration and dialogue management |
+| 2 | Jeevitha A (Coordinator) | 2025AA05523 | Synthetic data management and business rule engine |
 | 3 | Dayashri D | 2025AA05351 | Backend API and action layer |
 | 4 | Spoorthy N Kumar | 2025AB05027 | Chat interface, testing and evaluation |
 
@@ -38,7 +38,7 @@ The data and rule engine is finished and tested: 12 validation rules, a syntheti
    pytest -v tests/test_rules.py # 31 passed
    ```
 5. When you create your folder (`src/dialogue/`, `src/api/`, `src/tools/`, `src/ui/`), add an **empty `__init__.py`** inside it, so that imports like `from src.dialogue import ...` work.
-6. Put your code only in your own folder (table below). Commit **in small steps** from **your own account**, push your branch (`git push -u origin <branch>`), and open a **pull request** into `main` on GitHub. Sai (coordinator) reviews and merges it; pull requests that touch `src/data/` or `src/rules/` are also checked by Jeevitha.
+6. Put your code only in your own folder (table below). Commit **in small steps** from **your own account**, push your branch (`git push -u origin <branch>`), and open a **pull request** into `main` on GitHub. Jeevitha (coordinator) reviews and merges it.
 
 | Folder / file | Owner |
 |---|---|
@@ -46,7 +46,8 @@ The data and rule engine is finished and tested: 12 validation rules, a syntheti
 | `src/dialogue/` | Sai Kumar T S |
 | `src/api/`, `src/tools/` | Dayashri D |
 | `src/ui/`, end-to-end tests in `tests/` | Spoorthy N Kumar |
-| `report/`, `README.md`, `.env.example`, `CONTRIBUTIONS.md`, `STREAM_LINK.txt` | Sai Kumar T S (coordinator) |
+| `report/`, `README.md`, `CONTRIBUTIONS.md`, `STREAM_LINK.txt` | Jeevitha A (coordinator) |
+| `.env.example` | Sai Kumar T S (adds the LLM key placeholder) |
 | `requirements.txt` (add your libraries with versions) | Dayashri D merges; everyone adds their own lines |
 | `evidence/` | Spoorthy N Kumar (everyone adds their own screenshots) |
 
@@ -90,8 +91,6 @@ Always required: `point_id`, `project_id`, `point_type`, `coord_system`, `observ
 
 ## Sai Kumar T S: dialogue manager
 
-You are also the **team coordinator**: see "What Sai does (coordinator)" near the end of this document.
-
 **Build:**
 1. **LLM extraction:** turn the user's text into a record dict with the exact field names above.
    - Convert relative times to ISO before calling: "10:32 today" becomes `2026-12-05T10:32:00`.
@@ -102,13 +101,13 @@ You are also the **team coordinator**: see "What Sai does (coordinator)" near th
    - For questions about saved points ("show me P71"), use `db.find_points(text)` to ask "Did you mean P-71?"
 3. **Context memory:** keep `result["record"]` as the conversation state. Merge each new answer into it and call `validate_record` again, so the user never repeats information. This is the multi-turn requirement.
 4. **Surveyor:** `surveyor` is required. Either ask once and remember it for the session, or set a default such as `"S-03"` at the start of the chat.
-5. **API key:** keep the LLM key in `.env` (never committed). Add a placeholder for the variable name to `.env.example` (you own that file as coordinator).
+5. **API key:** keep the LLM key in `.env` (never committed). Add a placeholder for the variable name to `.env.example` (you own that file).
 6. **Reproducibility:** write down the exact model name/identifier, the settings you use (e.g. temperature, max tokens) and your library versions. They go in the report and in `requirements.txt`.
 
 **Write for the report:**
 - **D1 use cases. Sai owns these.** At least 5 *distinct* conversational scenarios, each with example user input, expected behaviour, output and success criteria. Start from the starter set below: the rule-engine side is already tested, so you only add the dialogue wording and finalise them.
 - The dialogue state and context design (D2), and the LLM model choice with reasons.
-- Add them to the report, which you assemble as coordinator.
+- Send them to Jeevitha (coordinator), who assembles the report.
 
 **Use this example conversation in the use cases.** It is tested and works. The bot cannot know that a new point is a control point, so the user states the type:
 > **User:** Submit control point P-90 for PRJ-01, WGS84, lat 13.045, lon 77.596, 10:32 today, surveyor S-03, instrument GNSS-R1.
@@ -207,7 +206,7 @@ Possible metrics using rule-engine results: rule accuracy (planted cases correct
 ## Everyone also
 
 - **Screenshots** of your own module running on BITS Prayogshala, saved in `evidence/<your-name>/` (needed as evidence in the report).
-- A short **README section** for your module (what it does, how to run it). Send it to Sai (coordinator); he merges it into `README.md`.
+- A short **README section** for your module (what it does, how to run it). Send it to Jeevitha (coordinator); she merges it into `README.md`.
 - **One technical challenge** you faced and how you solved it (a few lines for the report and the video).
 - Be ready to **explain and run your own code live** if asked.
 - Your **AI-assistance line** (which tools you used and for what), and your **signature** on the declaration.
@@ -218,42 +217,38 @@ One video, recorded in this order. Each person records their own part (about 3â€
 
 | Order | Who | Part |
 |---|---|---|
-| 1 | Sai Kumar T S (coordinator) | Team intro and app startup (about 2 min), then dialogue manager and LLM |
-| 2 | Jeevitha A | Data and rule engine |
-| 3 | Dayashri D | Backend API and action layer |
+| 1 | Jeevitha A (coordinator) | Problem statement and architecture, then data and rule engine |
+| 2 | Dayashri D | Backend API and action layer |
+| 3 | Sai Kumar T S | Dialogue manager and LLM |
 | 4 | Spoorthy N Kumar | Chat UI, end-to-end tests and evaluation |
 
-In your part: introduce yourself (name and registration number), show your own files, run your own code, explain one design choice and one challenge. Jeevitha's script is in `docs/member2/video_script.md` as an example; it also has suggested team-intro text for Sai.
+In your part: introduce yourself (name and registration number), show your own files, run your own code, explain one design choice and one challenge. Jeevitha's script is in `docs/member2/video_script.md` as an example; it also has the team intro.
 
 ## Key dates
 
 To be confirmed in the team chat:
 - Everyone's GitHub username sent to Jeevitha: ____
 - Code merged into `main`: ____
-- Report sections sent to Sai: ____
+- Report sections sent to Jeevitha: ____
 - Video parts recorded: ____
-- Final submission on the LMS (Sai): ____
+- Final submission on the LMS (Jeevitha): ____
 
 ---
 
-## What Sai does (coordinator)
+## What Jeevitha does (coordinator)
 
-- Reviews and merges pull requests (Jeevitha also checks any change to `src/data/` or `src/rules/`).
-- Adds `.env.example` (LLM key placeholder only), `README.md` (purpose, setup, run commands, tests, limitations, who owns what), `CONTRIBUTIONS.md` and `STREAM_LINK.txt`.
+- Reviews and merges pull requests.
+- Keeps `README.md` (purpose, setup, run commands, tests, limitations, who owns what), `CONTRIBUTIONS.md` and `STREAM_LINK.txt`.
 - Assembles the report `Group_71_A1_PhaseI_Report.pdf`: cover with all 4 names and registration numbers, abstract, everyone's sections, contribution matrix, signed declaration, GitHub and Stream links, references and AI-assistance disclosure.
 - Records the video intro, uploads the full video to Microsoft Stream and checks that faculty can open it.
 - Tags the final version `assignment-1` and submits on the LMS before the deadline.
 
-**What Sai needs from each of you, by the agreed date:**
+**What Jeevitha needs from each of you, by the agreed date:**
 - your report sections (listed above);
 - your commit IDs: `git log --oneline --author="<your name>"`;
 - your video part's start and end times;
 - your AI-assistance line, and your signature on the declaration.
 
-## What Jeevitha does (repository owner, data and rule engine)
+She also owns the repository: she invited everyone (only the owner account can), manages its settings, and maintains `src/data/`, `src/rules/`, `tests/test_rules.py` and `tests/fixtures/`.
 
-- Invites everyone to the repository (only the owner account can) and manages its settings.
-- Maintains `src/data/`, `src/rules/`, `tests/test_rules.py` and `tests/fixtures/`, and answers questions about them.
-- Sends Sai her report sections, commit IDs, video times, AI-assistance line and signature, like everyone else.
-
-Questions about the data and rule engine: contact Jeevitha A. Questions about the project, report, video or submission: contact Sai Kumar T S (coordinator).
+Questions about the data and rule engine, the project, the report, the video or the submission: contact Jeevitha A (coordinator).

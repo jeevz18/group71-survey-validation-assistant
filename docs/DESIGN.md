@@ -990,7 +990,7 @@ These tests verify deterministic behavior and backend state changes. They do not
 
 ## 5. Dialogue manager and LLM access
 
-**Owner:** Sai Kumar T S (2025AA05572), Member 1 and team coordinator. **Scope:** `src/dialogue/` (`llm.py`, `extractor.py`, `state.py`, `manager.py`, `replies.py`). **Depends on:** the backend API, through `src/api/client.py` (part 3). **Used by:** the Streamlit service `src/ui/service.py`, which calls `handle_message` (part 4).
+**Owner:** Sai Kumar T S (2025AA05572), Member 1. **Scope:** `src/dialogue/` (`llm.py`, `extractor.py`, `state.py`, `manager.py`, `replies.py`). **Depends on:** the backend API, through `src/api/client.py` (part 3). **Used by:** the Streamlit service `src/ui/service.py`, which calls `handle_message` (part 4).
 
 ### 5.1 Purpose and responsibilities
 
