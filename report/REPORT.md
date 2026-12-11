@@ -35,7 +35,7 @@ Conversational AI (S1-26_AIMLCZG521), BITS Pilani WILP
 *Table 1: the four members, their registration numbers and the module each one owns.*
 
 - **GitHub repository:** https://github.com/jeevz18/group71-survey-validation-assistant (tag `assignment-1`)
-- **Microsoft Stream video:** **[TO FILL: Stream link]**
+- **Microsoft Stream video:** **https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025aa05523_wilp_bits-pilani_ac_in/IQD5oZSlCdYBSpWIdnAm4x9NAYNQSdWWf37PKoMv5wfLzxw?e=aStXQP&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D**
 - **Draft of:** 10 December 2026
 
 <div style="page-break-after: always;"></div>
