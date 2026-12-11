@@ -306,14 +306,14 @@ Details: section 9 of the report (`report/REPORT.md`).
 
 ## 13. Team and ownership
 
-| Member | Registration No. | Module | Owned source |
-|---|---|---|---|
-| Sai Kumar T S | 2025AA05572 | LLM integration and dialogue management | `src/dialogue/`, `tests/test_dialogue.py` |
-| Jeevitha A | 2025AA05523 | Synthetic data and rule engine | `src/data/`, `src/rules/`, `tests/test_rules.py`, `tests/fixtures/` |
-| Dayashri D | 2025AA05351 | Backend API and action layer | `src/api/app.py`, `src/api/main.py`, `src/tools/`, `src/clock.py`, `src/evaluation/`, `tests/backend/`, `tests/test_clock.py`, `tests/test_extraction_eval.py` |
-| Spoorthy N Kumar | 2025AB05027 | Chat UI, testing and evaluation | `src/ui/`, `src/api/client.py` (shared HTTP client), `tests/test_e2e_*.py` |
+| Member | Registration No. | GitHub account | Module | Owned source |
+|---|---|---|---|---|
+| Sai Kumar T S | 2025AA05572 | `saikumarbecse-max` (commits as SaiKumarBits) | LLM integration and dialogue management | `src/dialogue/`, `tests/test_dialogue.py` |
+| Jeevitha A | 2025AA05523 | `jeevz18` | Synthetic data and rule engine | `src/data/`, `src/rules/`, `tests/test_rules.py`, `tests/fixtures/` |
+| Dayashri D | 2025AA05351 | `2025aa05351-source` | Backend API and action layer | `src/api/app.py`, `src/api/main.py`, `src/tools/`, `src/clock.py`, `src/evaluation/`, `tests/backend/`, `tests/test_clock.py`, `tests/test_extraction_eval.py` |
+| Spoorthy N Kumar | 2025AB05027 | `kumspo` | Chat UI, testing and evaluation | `src/ui/`, `src/api/client.py` (shared HTTP client), `tests/test_e2e_*.py` |
 
-*Table 9: members and the source each one owns.*
+*Table 9: members, their GitHub accounts and the source each one owns.*
 
 ## 14. Repository layout
 
