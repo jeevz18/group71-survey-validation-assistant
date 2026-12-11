@@ -11,7 +11,6 @@ HOW TO BUILD THE PDF  (output name: Group_71_A1_PhaseI_Report.pdf, saved in repo
 
 BEFORE BUILDING, search this file for "TO FILL" and fill every one (they show in bold):
   - Stream link and video timestamps (mm:ss) for all four members (signatures done 11 Dec)
-  - Prayogshala screenshots: seed, rules demo, pytest (231 passed), Streamlit overview. (The UC1-UC5, outage and API-log screenshots of section 6.5 are Sai's and already exist.)
   - (done 10 Dec) tests/test_e2e_ui_integration.py re-run with Streamlit 1.54.0: all 18 pass, 247 in the whole suite
   - Everyone: read section 8.8 and the two prompt lines added in src/dialogue/extractor.py (Sai owns that file)
   - After the last merge: add the merge commit IDs, then tag the repository assignment-1
@@ -721,7 +720,19 @@ Each member explains their own module. Repository evidence for each member is in
 
 **Technical challenge and solution.** *Challenge:* tested with inputs a real chatbot produces, the rule engine crashed in cases the first tests did not cover. A timestamp with a time zone (`+05:30`) caused a Python error. A missing database file was silently created empty and then failed with "no such table". A flagged record could never be corrected, because its point ID was already saved and was reported as a duplicate. *Solution:* timestamps are normalised to one time zone before comparison (made configurable later, section 8.7); the database is never auto-created outside seeding, and any database problem returns status `ERROR`; only `ACCEPTED`, `PENDING_APPROVAL` or `ON_HOLD` points count as duplicates, so flagged records can be resubmitted. Six tests were added for these cases.
 
-**Tests:** 31 in `tests/test_rules.py`; the demo validates all 14 planted cases. **[TO FILL: Prayogshala screenshots: python -m src.data.seed; python -m src.rules.demo (14 PASS); pytest tests/test_rules.py (31 passed)]**
+**Tests:** 31 in `tests/test_rules.py`; the demo validates all 14 planted cases. The three screenshots below were captured by Jeevitha A on BITS Prayogshala (JupyterLab terminal, Python 3.12.3) on 11 December 2026.
+
+![Figure 9: `python -m src.data.seed` on BITS Prayogshala: 2 projects, 31 clean points, the three example problem points (P-81 and P-82 flagged, P-83 needs information) and 14 planted cases written to `tests/fixtures/`.](../evidence/rules_01_seed.png)
+
+*Figure 9: `python -m src.data.seed` on BITS Prayogshala: 2 projects, 31 clean points, the three example problem points (P-81 and P-82 flagged, P-83 needs information) and 14 planted cases written to `tests/fixtures/`.*
+
+![Figure 10: `python -m src.rules.demo` on BITS Prayogshala: all 14 planted records give the expected status (14 PASS), each with the rule's reason.](../evidence/rules_02_demo_14_pass.png)
+
+*Figure 10: `python -m src.rules.demo` on BITS Prayogshala: all 14 planted records give the expected status (14 PASS), each with the rule's reason.*
+
+![Figure 11: `python -m pytest -v tests/test_rules.py` on BITS Prayogshala: 31 passed.](../evidence/rules_03_tests_31_passed.png)
+
+*Figure 11: `python -m pytest -v tests/test_rules.py` on BITS Prayogshala: 31 passed.*
 
 ### 6.3 Backend API and action layer (Dayashri D, 2025AA05351)
 
@@ -748,7 +759,27 @@ POST /submit  P-91                    -> label FAILED,    "P-91 could not be che
 
 **Technical challenge and solution.** *Challenge:* the bot must never say an action succeeded when it did not. A write can fail even when the record is valid: the database refuses it or is down, the code crashes mid-action, or a reviewer update fails. *Solution:* one function, `label_for_write(saved)`, is the only source of `SUCCESS`, and it checks the write result. Tests force each write to fail and check for `FAILED`. To confirm those tests really work, the safeguard was removed on purpose and 4 tests failed (three in the backend, and a dialogue test that checks the chat end to end); restoring it brought the suite back to green. Full write-up: `docs/member3/technical_challenge.md`.
 
-**Tests:** 149 in `tests/backend/`. **[TO FILL: screenshots: API calls with status labels, the P-90 two-step, a database outage handled without a crash, pytest tests/backend]**
+**Tests:** 149 in `tests/backend/`. The screenshots below are from Dayashri D's run of the backend demonstration notebook on BITS Prayogshala (`evidence/backend_demo_notebook.ipynb`; all screenshots are listed in `evidence/README.md`).
+
+![Figure 12: Backend tests: `149 passed` in `tests/backend/`. The `229 passed` total on the same screen predates the two time-zone tests added on 11 December 2026; the current total is 231 (Figure 24).](../evidence/backend_02_tests_149_and_229_passed.png)
+
+*Figure 12: Backend tests: `149 passed` in `tests/backend/`. The `229 passed` total on the same screen predates the two time-zone tests added on 11 December 2026; the current total is 231 (Figure 24).*
+
+![Figure 13: UC2 through the API: P-90 without an elevation gets `NEEDS_INFO` with no label, and nothing is saved; with the elevation it is saved with `SUCCESS`.](../evidence/backend_04_uc2_needs_info_then_success.png)
+
+*Figure 13: UC2 through the API: P-90 without an elevation gets `NEEDS_INFO` with no label, and nothing is saved; with the elevation it is saved with `SUCCESS`.*
+
+![Figure 14: UC5 through the API: P-96 is `FLAGGED` and not saved, review is requested (`PENDING APPROVAL`), the reviewer rejects it (`REJECTED`), and the log records each step.](../evidence/backend_05_uc5_flagged_review_reject.png)
+
+*Figure 14: UC5 through the API: P-96 is `FLAGGED` and not saved, review is requested (`PENDING APPROVAL`), the reviewer rejects it (`REJECTED`), and the log records each step.*
+
+![Figure 15: Check-only (dry run): P-94 passes every rule and the reply is labelled `SIMULATED`; a lookup afterwards finds no P-94, so nothing was saved.](../evidence/backend_06_dry_run_simulated.png)
+
+*Figure 15: Check-only (dry run): P-94 passes every rule and the reply is labelled `SIMULATED`; a lookup afterwards finds no P-94, so nothing was saved.*
+
+![Figure 16: Database outage (`SURVEY_FORCE_DB_FAILURE=1`): the reply is `FAILED` and nothing is saved; the backend does not crash.](../evidence/backend_10_database_down_failed.png)
+
+*Figure 16: Database outage (`SURVEY_FORCE_DB_FAILURE=1`): the reply is `FAILED` and nothing is saved; the backend does not crash.*
 
 ### 6.4 Chat interface, testing and evaluation (Spoorthy N Kumar, 2025AB05027)
 
@@ -764,31 +795,39 @@ POST /submit  P-91                    -> label FAILED,    "P-91 could not be che
 
 The screenshots below were captured by Sai Kumar T S in one session on BITS Prayogshala: the chat page (Streamlit, port 8501) talking to the backend on `127.0.0.1:8000`. The data is synthetic.
 
-![Figure 9: UC1 and UC2. P-91 is saved with `SUCCESS`. P-90 is sent without an elevation, the bot asks only for the elevation, the user answers "912.4 m." and P-90 is saved.](../evidence/app_01_uc1_uc2_save_and_missing_field.png)
+![Figure 17: UC1 and UC2. P-91 is saved with `SUCCESS`. P-90 is sent without an elevation, the bot asks only for the elevation, the user answers "912.4 m." and P-90 is saved.](../evidence/app_01_uc1_uc2_save_and_missing_field.png)
 
-*Figure 9: UC1 and UC2. P-91 is saved with `SUCCESS`. P-90 is sent without an elevation, the bot asks only for the elevation, the user answers "912.4 m." and P-90 is saved.*
+*Figure 17: UC1 and UC2. P-91 is saved with `SUCCESS`. P-90 is sent without an elevation, the bot asks only for the elevation, the user answers "912.4 m." and P-90 is saved.*
 
-![Figure 10: UC3 and UC4. P-97 is flagged as outside the site boundary, then saved after the latitude is corrected to 13.045. "Show me P71" finds P-71 and shows its details.](../evidence/app_02_uc3_uc4_boundary_fix_and_lookup.png)
+![Figure 18: UC3 and UC4. P-97 is flagged as outside the site boundary, then saved after the latitude is corrected to 13.045. "Show me P71" finds P-71 and shows its details.](../evidence/app_02_uc3_uc4_boundary_fix_and_lookup.png)
 
-*Figure 10: UC3 and UC4. P-97 is flagged as outside the site boundary, then saved after the latitude is corrected to 13.045. "Show me P71" finds P-71 and shows its details.*
+*Figure 18: UC3 and UC4. P-97 is flagged as outside the site boundary, then saved after the latitude is corrected to 13.045. "Show me P71" finds P-71 and shows its details.*
 
-![Figure 11: UC4 and the start of UC5. "Why was P-81 flagged?" is answered from the validation log. P-96 (elevation 12000) is flagged and the bot asks before sending it to a reviewer.](../evidence/app_03_uc4_why_flagged_and_uc5_start.png)
+![Figure 19: UC4 and the start of UC5. "Why was P-81 flagged?" is answered from the validation log. P-96 (elevation 12000) is flagged and the bot asks before sending it to a reviewer.](../evidence/app_03_uc4_why_flagged_and_uc5_start.png)
 
-*Figure 11: UC4 and the start of UC5. "Why was P-81 flagged?" is answered from the validation log. P-96 (elevation 12000) is flagged and the bot asks before sending it to a reviewer.*
+*Figure 19: UC4 and the start of UC5. "Why was P-81 flagged?" is answered from the validation log. P-96 (elevation 12000) is flagged and the bot asks before sending it to a reviewer.*
 
-![Figure 12: UC5. P-96 is flagged, the bot asks, the user says yes, the label is `PENDING APPROVAL`, then the reviewer rejects it and the status becomes `REJECTED`.](../evidence/app_04_uc5_review_flow.png)
+![Figure 20: UC5. P-96 is flagged, the bot asks, the user says yes, the label is `PENDING APPROVAL`, then the reviewer rejects it and the status becomes `REJECTED`.](../evidence/app_04_uc5_review_flow.png)
 
-*Figure 12: UC5. P-96 is flagged, the bot asks, the user says yes, the label is `PENDING APPROVAL`, then the reviewer rejects it and the status becomes `REJECTED`.*
+*Figure 20: UC5. P-96 is flagged, the bot asks, the user says yes, the label is `PENDING APPROVAL`, then the reviewer rejects it and the status becomes `REJECTED`.*
 
-![Figure 13: Failure case. With the backend stopped, the page shows "API not reachable" and a submission gets "FAILED: The backend is unavailable. Nothing was saved."](../evidence/app_05_backend_down_nothing_saved.png)
+![Figure 21: Failure case. With the backend stopped, the page shows "API not reachable" and a submission gets "FAILED: The backend is unavailable. Nothing was saved."](../evidence/app_05_backend_down_nothing_saved.png)
 
-*Figure 13: Failure case. With the backend stopped, the page shows "API not reachable" and a submission gets "FAILED: The backend is unavailable. Nothing was saved."*
+*Figure 21: Failure case. With the backend stopped, the page shows "API not reachable" and a submission gets "FAILED: The backend is unavailable. Nothing was saved."*
 
-![Figure 14: The backend's request log for the same session: one line per request with the endpoint, the status and the label (`label=None` when no action was taken).](../evidence/app_06_backend_api_log.png)
+![Figure 22: The backend's request log for the same session: one line per request with the endpoint, the status and the label (`label=None` when no action was taken).](../evidence/app_06_backend_api_log.png)
 
-*Figure 14: The backend's request log for the same session: one line per request with the endpoint, the status and the label (`label=None` when no action was taken).*
+*Figure 22: The backend's request log for the same session: one line per request with the endpoint, the status and the label (`label=None` when no action was taken).*
 
-Screenshots still to add from BITS Prayogshala: **[TO FILL: the Streamlit overview with the persona section; pytest showing 231 passed; the check-only exchange in section 7]**
+The next two screenshots were captured by Jeevitha A on BITS Prayogshala on 11 December 2026, from the final code. The check-only exchange is shown through the API in Figure 15 and as a transcript in section 7.
+
+![Figure 23: The chat page on BITS Prayogshala (`/proxy/8501/`): the sidebar shows the backend URL, "API reachable" and the example records; the main page shows the required-field guidance, the persona section and the chat box.](../evidence/app_09_streamlit_overview.png)
+
+*Figure 23: The chat page on BITS Prayogshala (`/proxy/8501/`): the sidebar shows the backend URL, "API reachable" and the example records; the main page shows the required-field guidance, the persona section and the chat box.*
+
+![Figure 24: `python -m pytest -q tests --ignore=tests/test_e2e_ui_integration.py` on BITS Prayogshala: 231 passed. The one warning comes from a package preinstalled on Prayogshala (`opentelemetry`, used by FastAPI's telemetry), not from the project code.](../evidence/app_08_tests_231_passed.png)
+
+*Figure 24: `python -m pytest -q tests --ignore=tests/test_e2e_ui_integration.py` on BITS Prayogshala: 231 passed. The one warning comes from a package preinstalled on Prayogshala (`opentelemetry`, used by FastAPI's telemetry), not from the project code.*
 
 <div style="page-break-after: always;"></div>
 
