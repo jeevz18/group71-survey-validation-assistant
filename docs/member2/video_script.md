@@ -1,6 +1,6 @@
 # Video script: Jeevitha A (Member 2): introduction, architecture, and data and rule engine
 
-**Position:** first in the video (order: Member 2 Jeevitha, Member 3 Dayashri, Member 1 Sai, Member 4 Spoorthy).
+**Position:** first in the video (final video order: Member 2 Jeevitha, Member 1 Sai, Member 3 Dayashri, Member 4 Spoorthy).
 **Length:** about 4 minutes, around 560 spoken words. Read at a calm pace.
 **Team plan for Member 2:** problem statement and objectives; overall architecture and technology stack; synthetic dataset and database structure; demonstrate the validation rules and results; one technical challenge and its resolution.
 **Required of every member (brief):** introduce yourself and your module, show your own code, run it, and explain one challenge.
